@@ -534,7 +534,7 @@
       return Array.from(set);
     }
 
-    // --- Gemini AI 線上解析（保留完整思考時間，逾時放寬至 25 秒） ---
+    // --- Gemini AI 線上解析（不限思考時間，等待完整回傳） ---
     async function parseWithGemini(inputText, apiKey) {
       const activePeople = getActivePeopleList();
       const peopleHint = activePeople.length > 0
@@ -560,14 +560,10 @@
         '只輸出嚴格的 JSON 陣列。'
       ].join('\n');
 
-      const controller = new AbortController();
-      const timeoutId = setTimeout(() => controller.abort(), 25000); // 25 秒充裕思考時間
-
       try {
         const res = await fetch(url, {
           method: 'POST',
           headers: { 'Content-Type': 'application/json' },
-          signal: controller.signal,
           body: JSON.stringify({
             systemInstruction: { parts: [{ text: systemText }] },
             contents: [{ parts: [{ text: inputText }] }],
@@ -611,10 +607,7 @@
             };
           });
       } catch (err) {
-        if (err.name === 'AbortError') throw new Error('連線逾時 (>25秒)');
         throw err;
-      } finally {
-        clearTimeout(timeoutId);
       }
     }
 
