@@ -1,0 +1,753 @@
+<!DOCTYPE html>
+<html lang="zh-TW">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+  <title>離線語音記帳</title>
+  <link rel="manifest" href="manifest.json">
+  <link rel="apple-touch-icon" href="icon-192x192.png">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="default">
+  <meta name="apple-mobile-web-app-title" content="離線記帳">
+  <meta name="theme-color" content="#4F46E5">
+  <style>
+    * { box-sizing: border-box; }
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", sans-serif;
+      margin: 0;
+      padding: 16px 16px 40px;
+      background-color: #f3f4f6;
+      color: #111827;
+      -webkit-tap-highlight-color: transparent;
+    }
+    .container { max-width: 520px; margin: 0 auto; }
+
+    header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 12px;
+    }
+    h1 { font-size: 22px; margin: 0; color: #1f2937; }
+    .badge-offline {
+      font-size: 12px;
+      padding: 4px 10px;
+      border-radius: 999px;
+      background: #e0e7ff;
+      color: #3730a3;
+      font-weight: 600;
+    }
+
+    .card {
+      background: #ffffff;
+      border-radius: 16px;
+      padding: 18px;
+      box-shadow: 0 2px 8px rgba(0, 0, 0, 0.05);
+      margin-bottom: 16px;
+    }
+
+    #micBtn {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      width: 116px;
+      height: 116px;
+      margin: 6px auto 14px;
+      border-radius: 50%;
+      background-color: #4F46E5;
+      color: white;
+      border: none;
+      font-size: 16px;
+      font-weight: bold;
+      box-shadow: 0 6px 16px rgba(79, 70, 229, 0.3);
+      cursor: pointer;
+      transition: transform 0.1s, background-color 0.2s;
+    }
+    #micBtn:active { transform: scale(0.95); }
+    #micBtn.recording {
+      background-color: #EF4444;
+      box-shadow: 0 6px 16px rgba(239, 68, 68, 0.35);
+      animation: pulse 1.5s infinite;
+    }
+    .mic-icon { font-size: 32px; margin-bottom: 4px; }
+    @keyframes pulse {
+      0% { box-shadow: 0 0 0 0 rgba(239, 68, 68, 0.7); }
+      70% { box-shadow: 0 0 0 18px rgba(239, 68, 68, 0); }
+      100% { box-shadow: 0 0 0 0 rgba(239, 68, 68, 0); }
+    }
+
+    #status {
+      text-align: center;
+      color: #6b7280;
+      font-size: 14px;
+      min-height: 20px;
+      margin-bottom: 14px;
+    }
+
+    .input-row {
+      display: flex;
+      gap: 8px;
+    }
+    #manualInput {
+      flex: 1;
+      padding: 11px 12px;
+      border: 1px solid #d1d5db;
+      border-radius: 10px;
+      font-size: 15px;
+      outline: none;
+    }
+    #manualInput:focus { border-color: #4F46E5; }
+    #submitBtn {
+      padding: 0 16px;
+      background: #4F46E5;
+      color: white;
+      border: none;
+      border-radius: 10px;
+      font-size: 15px;
+      font-weight: 600;
+      cursor: pointer;
+    }
+    .hint {
+      font-size: 12px;
+      color: #9ca3af;
+      margin-top: 8px;
+      line-height: 1.5;
+    }
+
+    #warningBox {
+      display: none;
+      background: #fef2f2;
+      border: 1px solid #fecaca;
+      color: #991b1b;
+      padding: 12px 14px;
+      border-radius: 12px;
+      margin-bottom: 16px;
+      font-size: 14px;
+      line-height: 1.5;
+      white-space: pre-line;
+    }
+
+    .summary-bar {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 12px;
+      padding: 0 4px;
+    }
+    .total-label { font-size: 14px; color: #6b7280; }
+    .total-amount { font-size: 22px; font-weight: 800; color: #111827; }
+
+    .tabs {
+      display: flex;
+      background: #e5e7eb;
+      border-radius: 10px;
+      padding: 4px;
+      margin-bottom: 14px;
+    }
+    .tab-btn {
+      flex: 1;
+      padding: 8px 0;
+      border: none;
+      background: transparent;
+      border-radius: 8px;
+      font-size: 14px;
+      font-weight: 600;
+      color: #4b5563;
+      cursor: pointer;
+    }
+    .tab-btn.active {
+      background: #ffffff;
+      color: #4F46E5;
+      box-shadow: 0 1px 3px rgba(0, 0, 0, 0.08);
+    }
+
+    details {
+      background-color: #ffffff;
+      margin-bottom: 10px;
+      padding: 14px 16px;
+      border-radius: 12px;
+      box-shadow: 0 1px 3px rgba(0, 0, 0, 0.05);
+      border: 1px solid #e5e7eb;
+    }
+    summary {
+      font-size: 16px;
+      font-weight: 700;
+      cursor: pointer;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      list-style: none;
+      outline: none;
+    }
+    summary::-webkit-details-marker { display: none; }
+    .cat-left { display: flex; align-items: center; gap: 8px; }
+    .cat-count { font-size: 12px; font-weight: 500; color: #6b7280; }
+    .amount { color: #ef4444; font-size: 17px; font-weight: 700; }
+    .spike-tag {
+      font-size: 11px;
+      background: #fee2e2;
+      color: #b91c1c;
+      padding: 2px 6px;
+      border-radius: 6px;
+      font-weight: 600;
+    }
+
+    .detail-content {
+      margin-top: 12px;
+      padding-top: 10px;
+      border-top: 1px solid #f3f4f6;
+      font-size: 14px;
+      color: #4b5563;
+    }
+    .detail-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 6px 0;
+      border-bottom: 1px dashed #f3f4f6;
+    }
+    .detail-row:last-child { border-bottom: none; }
+    .item-name { font-weight: 600; color: #1f2937; }
+    .item-date { font-size: 12px; color: #9ca3af; }
+    .del-btn {
+      background: #fee2e2;
+      color: #b91c1c;
+      border: none;
+      border-radius: 6px;
+      padding: 4px 8px;
+      font-size: 12px;
+      cursor: pointer;
+      margin-left: 8px;
+    }
+
+    .tools {
+      display: flex;
+      gap: 8px;
+      margin-top: 20px;
+    }
+    .tool-btn {
+      flex: 1;
+      padding: 10px;
+      border-radius: 10px;
+      border: 1px solid #d1d5db;
+      background: #ffffff;
+      color: #374151;
+      font-size: 13px;
+      font-weight: 600;
+      cursor: pointer;
+    }
+    .tool-btn.danger { color: #b91c1c; border-color: #fecaca; }
+
+    .empty {
+      text-align: center;
+      color: #9ca3af;
+      padding: 28px 0;
+      font-size: 14px;
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <header>
+      <h1>離線語音記帳</h1>
+      <span class="badge-offline">本機離線版</span>
+    </header>
+
+    <div class="card">
+      <button id="micBtn">
+        <span class="mic-icon">🎙️</span>
+        <span id="micLabel">點擊說話</span>
+      </button>
+      <div id="status">準備就緒，可一口氣講多筆消費</div>
+
+      <div class="input-row">
+        <input id="manualInput" type="text" placeholder="例：麥當勞150、樺木合板1000、加油120">
+        <button id="submitBtn">記帳</button>
+      </div>
+      <div class="hint">
+        💡 無網路時，點輸入框並按手機鍵盤上的「麥克風」即可離線語音輸入。
+      </div>
+    </div>
+
+    <div id="warningBox"></div>
+
+    <div class="summary-bar">
+      <span class="total-label">累計總支出</span>
+      <span class="total-amount" id="totalAmount">$0</span>
+    </div>
+
+    <div class="tabs">
+      <button class="tab-btn active" id="tabCategory">分類總覽（點開看明細）</button>
+      <button class="tab-btn" id="tabHistory">逐筆紀錄</button>
+    </div>
+
+    <div id="expenseList"></div>
+
+    <div class="tools">
+      <button class="tool-btn" id="exportBtn">匯出 CSV 備份</button>
+      <button class="tool-btn danger" id="clearBtn">清除全部紀錄</button>
+    </div>
+  </div>
+
+  <script>
+    const STORAGE_KEY = 'offline_voice_expenses_v1';
+    let currentTab = 'category'; // 'category' | 'history'
+
+    // 廣義分類關鍵字庫（可依個人習慣擴充）
+    const CATEGORY_RULES = [
+      {
+        category: 'DIY/手作',
+        keywords: ['木', '合板', '夾板', '胡桃', '螺絲', '五金', '工具', '膠', '漆', '砂紙', '鋸', '刀', '電池', '焊', '線', '模組', '晶片', '零件', '喇叭', '擴大機', '電子', '開關', '材料', '耗材', '板材', '電鑽', '油漆', '培林', '軸承', '束帶', '膠帶', '轉接']
+      },
+      {
+        category: '露營/戶外',
+        keywords: ['露營', '野營', '帳篷', '瓦斯', '睡袋', '營區', '營地', '火種', '柴', '爐', '冰桶', '濾心', '濾水', '水袋', '登山', '裝備', '摺疊', '營釘', '天幕', '頭燈', '營燈', '登山杖', '野炊']
+      },
+      {
+        category: '交通/車輛',
+        keywords: ['加油', '油錢', '機油', '停車', '過路費', '高鐵', '火車', '捷運', '公車', '計程車', 'uber', '輪胎', '保養', '修車', '洗車', '車費', '車票', '安全帽', '機車', '汽車', '火星塞', '煞車', '雨刷', '驗車', 'etag']
+      },
+      {
+        category: '飲食',
+        keywords: ['吃', '喝', '餐', '飯', '麵', '麥當勞', '肯德基', '咖啡', '飲料', '茶', '便當', '全聯', '超市', '買菜', '菜', '蛋', '肉', '水', '零食', '宵夜', '早餐', '午餐', '晚餐', '火鍋', '燒肉', '滷味', '雞排', '水果', '超商', '7-11', '全家', '萊爾富', '麵包', '吐司', '牛奶', '豆漿', '壽司', '拉麵', '牛排', '漢堡', '炸雞', '披薩', '水餃', '鍋貼', '鹽酥雞', '手搖', '奶茶', '烏龍', '酒', '啤酒']
+      },
+      {
+        category: '生活用品',
+        keywords: ['衛生紙', '洗髮', '沐浴', '牙膏', '牙刷', '洗衣', '清潔', '日用', '雜貨', '垃圾袋', '家樂福', '寶雅', '小北', '好市多', '大潤發', '衣', '褲', '鞋', '襪', '毛巾', '棉被', '枕頭', '收納', '衣架', '肥皂', '面紙', '濕紙巾', '除濕']
+      },
+      {
+        category: '帳單/固定支出',
+        keywords: ['房租', '水費', '電費', '瓦斯費', '網路', '寬頻', '電話費', '手機費', '保險', '稅', '管理費', '訂閱', '月費', '學費', '卡費']
+      },
+      {
+        category: '醫療/健康',
+        keywords: ['藥', '看病', '診所', '醫院', '掛號', '保健', '維他命', '口罩', '牙醫', '中醫', '貼布', '健檢', '物理治療']
+      },
+      {
+        category: '娛樂/休閒',
+        keywords: ['遊戲', '電影', '唱歌', 'ktv', '書', '漫畫', '點數', '玩具', '旅遊', '門票', '住宿', '飯店', '民宿', '溫泉', '泡湯', '球', '健身', '運動', 'steam', '展覽']
+      }
+    ];
+
+    // --- 中文數字轉阿拉伯數字 ---
+    function chineseNumToInt(str) {
+      const digitMap = { '零':0, '〇':0, '一':1, '二':2, '兩':2, '两':2, '三':3, '四':4, '五':5, '六':6, '七':7, '八':8, '九':9 };
+      const unitMap = { '十':10, '百':100, '千':1000, '萬':10000, '万':10000 };
+
+      // 處理口語簡寫：例如 一百五 -> 150、兩千三 -> 2300、一萬二 -> 12000
+      const shorthand = str.match(/^([一二兩两三四五六七八九])([百千萬万])([一二兩两三四五六七八九])$/);
+      if (shorthand) {
+        const d1 = digitMap[shorthand[1]];
+        const u = unitMap[shorthand[2]];
+        const d2 = digitMap[shorthand[3]];
+        return d1 * u + d2 * (u / 10);
+      }
+
+      let total = 0;
+      let section = 0;
+      let number = 0;
+
+      for (let i = 0; i < str.length; i++) {
+        const ch = str[i];
+        if (ch in digitMap) {
+          number = digitMap[ch];
+        } else if (ch in unitMap) {
+          const unit = unitMap[ch];
+          if (unit === 10000) {
+            section = (section + number) * unit;
+            total += section;
+            section = 0;
+          } else {
+            if (number === 0 && unit === 10 && section === 0) {
+              number = 1; // 「十五」-> 15
+            }
+            section += number * unit;
+          }
+          number = 0;
+        }
+      }
+      return total + section + number;
+    }
+
+    function normalizeChineseNumbers(text) {
+      // 只轉換包含單位（十/百/千/萬）的中文數字，避免誤傷「一個」「兩次」
+      return text.replace(/[一二兩两三四五六七八九零〇]*[十百千萬万][一二兩两三四五六七八九零〇十百千]*/g, (match) => {
+        const val = chineseNumToInt(match);
+        return val > 0 ? String(val) : match;
+      });
+    }
+
+    // --- 廣義分類判斷 ---
+    function classifyCategory(rawText) {
+      const lower = rawText.toLowerCase();
+      for (const rule of CATEGORY_RULES) {
+        for (const kw of rule.keywords) {
+          if (lower.includes(kw)) {
+            return rule.category;
+          }
+        }
+      }
+      return '其他';
+    }
+
+    // --- 清理品項名稱 ---
+    function cleanItemName(str) {
+      let s = str
+        .replace(/^(還有|然後|以及|另外|再來|接著|加上|跟|和|與|又|再|去|在|幫|替|給)+/g, '')
+        .replace(/^(中午|早上|晚上|剛剛|剛才|今天|昨天)?(去)?/g, '')
+        .replace(/^(買了|買|花了|花|付了|付|吃了|吃|喝了|喝|繳了|繳)+/g, '')
+        .replace(/(花了|花|共|總共|一共|大約|大概|塊錢|塊|元|新台幣|台幣|\$)+$/g, '')
+        .trim();
+      return s || '未命名消費';
+    }
+
+    // --- 複合消費解析引擎 ---
+    function parseExpenses(inputText) {
+      const normalized = normalizeChineseNumbers(inputText.trim());
+      // 先依標點或連接詞切分
+      const roughParts = normalized.split(/[，,、。；;\n]+|\s*(?:然後|還有|以及|另外|加上)\s*/);
+      const results = [];
+
+      for (let part of roughParts) {
+        part = part.trim();
+        if (!part) continue;
+
+        // 處理同一句裡多組「項目+金額」，例如「麥當勞150跟咖啡80」或「早餐80 飲料50」
+        const pairRegex = /([^\d]+?)(\d+(?:\.\d+)?)\s*(?:塊錢|塊|元|nt\$|\$)?/gi;
+        let match;
+        let matchedAny = false;
+
+        while ((match = pairRegex.exec(part)) !== null) {
+          const rawItem = match[1].trim();
+          const amount = Math.round(Number(match[2]));
+          if (amount > 0) {
+            matchedAny = true;
+            const item = cleanItemName(rawItem);
+            const category = classifyCategory(rawItem + ' ' + item);
+            results.push({ item, amount, category });
+          }
+        }
+
+        // 處理「金額在前面」的語序，例如「150元麥當勞」
+        if (!matchedAny) {
+          const revMatch = part.match(/^(\d+(?:\.\d+)?)\s*(?:塊錢|塊|元|nt\$|\$)?\s*(.+)$/i);
+          if (revMatch) {
+            const amount = Math.round(Number(revMatch[1]));
+            const rawItem = revMatch[2].trim();
+            if (amount > 0) {
+              const item = cleanItemName(rawItem);
+              const category = classifyCategory(rawItem + ' ' + item);
+              results.push({ item, amount, category });
+            }
+          }
+        }
+      }
+      return results;
+    }
+
+    // --- 資料讀寫 ---
+    function loadRecords() {
+      try {
+        return JSON.parse(localStorage.getItem(STORAGE_KEY) || '[]');
+      } catch {
+        return [];
+      }
+    }
+
+    function saveRecords(records) {
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(records));
+    }
+
+    function formatNow() {
+      const d = new Date();
+      const pad = n => String(n).padStart(2, '0');
+      return `${pad(d.getMonth() + 1)}/${pad(d.getDate())} ${pad(d.getHours())}:${pad(d.getMinutes())}`;
+    }
+
+    // --- 核心記帳與開銷警示 ---
+    function processInput(text) {
+      const statusDiv = document.getElementById('status');
+      const warningBox = document.getElementById('warningBox');
+      warningBox.style.display = 'none';
+      warningBox.textContent = '';
+
+      if (!text || !text.trim()) {
+        statusDiv.textContent = '請輸入或說出消費內容';
+        return;
+      }
+
+      const parsed = parseExpenses(text);
+      if (parsed.length === 0) {
+        statusDiv.textContent = `辨識不到金額：「${text}」，請加上數字再試一次`;
+        return;
+      }
+
+      const records = loadRecords();
+      const warnings = [];
+
+      parsed.forEach(entry => {
+        // 計算該分類歷史平均
+        const sameCat = records.filter(r => r.category === entry.category);
+        let isSpike = false;
+
+        if (sameCat.length > 0) {
+          const avg = sameCat.reduce((sum, r) => sum + Number(r.amount), 0) / sameCat.length;
+          if (entry.amount > avg * 1.5) {
+            isSpike = true;
+            warnings.push(`⚠️ 開銷警示：「${entry.item}」($${entry.amount}) 遠高於【${entry.category}】歷史平均 ($${Math.round(avg)})`);
+          }
+        }
+
+        records.unshift({
+          id: Date.now() + Math.random(),
+          date: formatNow(),
+          item: entry.item,
+          amount: entry.amount,
+          category: entry.category,
+          isSpike
+        });
+      });
+
+      saveRecords(records);
+      statusDiv.textContent = `已記錄 ${parsed.length} 筆消費！`;
+
+      if (warnings.length > 0) {
+        warningBox.textContent = warnings.join('\n');
+        warningBox.style.display = 'block';
+      }
+
+      render();
+    }
+
+    function deleteRecord(id) {
+      const records = loadRecords().filter(r => r.id !== id);
+      saveRecords(records);
+      render();
+    }
+
+    // --- 畫面渲染 ---
+    function render() {
+      const records = loadRecords();
+      const listDiv = document.getElementById('expenseList');
+      const totalEl = document.getElementById('totalAmount');
+
+      const total = records.reduce((sum, r) => sum + Number(r.amount), 0);
+      totalEl.textContent = `$${total.toLocaleString()}`;
+
+      if (records.length === 0) {
+        listDiv.innerHTML = '<div class="empty">目前還沒有記帳紀錄，試著說「買樺木合板1000、麥當勞150」吧！</div>';
+        return;
+      }
+
+      if (currentTab === 'category') {
+        // 分類總覽：外層顯示分類與總額，點開看裡面的品項明細
+        const groups = {};
+        records.forEach(r => {
+          if (!groups[r.category]) groups[r.category] = [];
+          groups[r.category].push(r);
+        });
+
+        const sortedCats = Object.keys(groups).sort((a, b) => {
+          const sumA = groups[a].reduce((s, r) => s + r.amount, 0);
+          const sumB = groups[b].reduce((s, r) => s + r.amount, 0);
+          return sumB - sumA;
+        });
+
+        listDiv.innerHTML = sortedCats.map(cat => {
+          const items = groups[cat];
+          const catSum = items.reduce((s, r) => s + r.amount, 0);
+          const catAvg = Math.round(catSum / items.length);
+          const rowsHtml = items.map(r => `
+            <div class="detail-row">
+              <div>
+                <span class="item-name">${escapeHtml(r.item)}</span>
+                ${r.isSpike ? '<span class="spike-tag">偏高</span>' : ''}
+                <div class="item-date">${r.date}</div>
+              </div>
+              <div>
+                <span style="font-weight:700; color:#374151;">$${r.amount.toLocaleString()}</span>
+                <button class="del-btn" onclick="deleteRecord(${r.id})">刪除</button>
+              </div>
+            </div>
+          `).join('');
+
+          return `
+            <details>
+              <summary>
+                <div class="cat-left">
+                  <span>${escapeHtml(cat)}</span>
+                  <span class="cat-count">${items.length} 筆 · 均 $${catAvg}</span>
+                </div>
+                <span class="amount">$${catSum.toLocaleString()}</span>
+              </summary>
+              <div class="detail-content">${rowsHtml}</div>
+            </details>
+          `;
+        }).join('');
+      } else {
+        // 逐筆紀錄：外層顯示分類與金額，點開看品項與時間
+        listDiv.innerHTML = records.map(r => `
+          <details>
+            <summary>
+              <div class="cat-left">
+                <span>${escapeHtml(r.category)}</span>
+                ${r.isSpike ? '<span class="spike-tag">偏高</span>' : ''}
+              </div>
+              <span class="amount">$${r.amount.toLocaleString()}</span>
+            </summary>
+            <div class="detail-content">
+              <div class="detail-row">
+                <div>
+                  <div class="item-name">購買項目：${escapeHtml(r.item)}</div>
+                  <div class="item-date">${r.date}</div>
+                </div>
+                <button class="del-btn" onclick="deleteRecord(${r.id})">刪除</button>
+              </div>
+            </div>
+          </details>
+        `).join('');
+      }
+    }
+
+    function escapeHtml(str) {
+      return String(str)
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;');
+    }
+
+    // --- 語音辨識 ---
+    const micBtn = document.getElementById('micBtn');
+    const micLabel = document.getElementById('micLabel');
+    const statusDiv = document.getElementById('status');
+    const SpeechRecognition = window.SpeechRecognition || window.webkitSpeechRecognition;
+    let recognition = null;
+    let isRecording = false;
+
+    if (SpeechRecognition) {
+      recognition = new SpeechRecognition();
+      recognition.lang = 'zh-TW';
+      recognition.continuous = false;
+      recognition.interimResults = false;
+
+      recognition.onstart = () => {
+        isRecording = true;
+        micBtn.classList.add('recording');
+        micLabel.textContent = '聆聽中...';
+        statusDiv.textContent = '請說出消費內容...';
+      };
+
+      recognition.onresult = (event) => {
+        const transcript = event.results[0][0].transcript;
+        stopUI();
+        document.getElementById('manualInput').value = transcript;
+        processInput(transcript);
+      };
+
+      recognition.onerror = (event) => {
+        stopUI();
+        if (event.error === 'network') {
+          statusDiv.textContent = '目前離線，請點下方輸入框並用「鍵盤麥克風」語音輸入';
+        } else {
+          statusDiv.textContent = '語音辨識失敗（' + event.error + '），可改用下方輸入框';
+        }
+      };
+
+      recognition.onend = () => {
+        if (isRecording) stopUI();
+      };
+    }
+
+    function stopUI() {
+      isRecording = false;
+      micBtn.classList.remove('recording');
+      micLabel.textContent = '點擊說話';
+    }
+
+    micBtn.addEventListener('click', () => {
+      if (!recognition) {
+        statusDiv.textContent = '此瀏覽器不支援網頁錄音，請用下方輸入框＋鍵盤麥克風';
+        document.getElementById('manualInput').focus();
+        return;
+      }
+      if (isRecording) {
+        recognition.stop();
+        stopUI();
+        statusDiv.textContent = '已停止錄音';
+      } else {
+        try {
+          recognition.start();
+        } catch (e) {
+          stopUI();
+        }
+      }
+    });
+
+    // 手動/鍵盤語音送出
+    document.getElementById('submitBtn').addEventListener('click', () => {
+      const input = document.getElementById('manualInput');
+      processInput(input.value);
+      input.value = '';
+    });
+    document.getElementById('manualInput').addEventListener('keydown', (e) => {
+      if (e.key === 'Enter') {
+        document.getElementById('submitBtn').click();
+      }
+    });
+
+    // 分頁切換
+    document.getElementById('tabCategory').addEventListener('click', () => {
+      currentTab = 'category';
+      document.getElementById('tabCategory').classList.add('active');
+      document.getElementById('tabHistory').classList.remove('active');
+      render();
+    });
+    document.getElementById('tabHistory').addEventListener('click', () => {
+      currentTab = 'history';
+      document.getElementById('tabHistory').classList.add('active');
+      document.getElementById('tabCategory').classList.remove('active');
+      render();
+    });
+
+    // 匯出 CSV
+    document.getElementById('exportBtn').addEventListener('click', () => {
+      const records = loadRecords();
+      if (records.length === 0) {
+        alert('目前沒有紀錄可以匯出');
+        return;
+      }
+      const header = '\uFEFF時間,分類,項目,金額,異常標記\n';
+      const rows = records.map(r =>
+        `"${r.date}","${r.category}","${r.item.replace(/"/g, '""')}",${r.amount},"${r.isSpike ? '偏高' : ''}"`
+      ).join('\n');
+      const blob = new Blob([header + rows], { type: 'text/csv;charset=utf-8;' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = `記帳備份_${new Date().toISOString().slice(0, 10)}.csv`;
+      a.click();
+      URL.revokeObjectURL(url);
+    });
+
+    // 清除全部
+    document.getElementById('clearBtn').addEventListener('click', () => {
+      if (confirm('確定要清除所有本機記帳紀錄嗎？此動作無法復原。')) {
+        localStorage.removeItem(STORAGE_KEY);
+        document.getElementById('warningBox').style.display = 'none';
+        render();
+      }
+    });
+
+    // 註冊 Service Worker（離線快取）
+    if ('serviceWorker' in navigator) {
+      window.addEventListener('load', () => {
+        navigator.serviceWorker.register('./sw.js').catch(err => console.log('SW failed:', err));
+      });
+    }
+
+    render();
+  </script>
+</body>
+</html>
