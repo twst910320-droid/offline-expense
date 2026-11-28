@@ -379,7 +379,7 @@
 
   <div class="container">
     <header>
-      <h1>語音記帳＆分帳</h1>
+      <h1>語音記帳＆分帳 <span style="font-size:12px; color:#9ca3af; font-weight:500;">v7</span></h1>
       <button id="settingsBtn" title="設定 API Key">⚙️ 設定</button>
     </header>
 
@@ -534,81 +534,88 @@
       return Array.from(set);
     }
 
-    // --- Gemini AI 線上解析（不限思考時間，等待完整回傳） ---
+    // --- Gemini AI 線上解析（支援多人合付與複雜拆帳，不限逾時） ---
     async function parseWithGemini(inputText, apiKey) {
       const activePeople = getActivePeopleList();
       const peopleHint = activePeople.length > 0
-        ? `目前已存在的未結清分帳對象：[${activePeople.join('、')}]。如果使用者說「朋友 / 他 / 她 / 對方」或沒講名字，請優先對應到名單中的人名，不要創造新稱呼。`
-        : '如果只有 1 位未指明姓名的朋友（例如兩人平分、跟朋友平分、他先付），稱呼請統一固定填「朋友」（絕對不要填「朋友1」）。只有在同筆消費有 2 位以上未具名朋友時，才用「朋友1」、「朋友2」。';
+        ? `目前已存在的未結清分帳對象：[${activePeople.join('、')}]。如果使用者說「朋友 / 他 / 她 / 對方」或沒講名字，請優先對應到名單中的人名。`
+        : '如果只有 1 位未指明姓名的朋友，稱呼固定填「朋友」（不要填朋友1）。若有多位未具名朋友合欠或平分，可用「其他朋友」或「其他3人」。';
 
       const url = `https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent?key=${encodeURIComponent(apiKey)}`;
       const systemText = [
-        '你是精準的記帳與分帳語意解析助理。',
-        '請將使用者的口語消費拆解為 JSON 陣列（Array），支援一次講多筆，也支援分帳。',
+        '你是精準的記帳與分帳語意解析助理。請將使用者的口語消費拆解為 JSON 陣列（Array），支援一次多筆、單人先付、多人合付與不均分。',
         peopleHint,
-        '每筆物件格式如下：',
+        '每筆物件格式：',
         '{',
-        '  "item": "精簡乾淨的品項名稱（去除吃了/買了/先付等贅詞）",',
-        '  "amount": 總金額正整數,',
+        '  "item": "精簡乾淨的品項名稱（去除吃了/買了等贅詞）",',
+        '  "totalAmount": 該筆消費的原始總金額（正整數）,',
+        '  "myShare": 使用者「我」實際應負擔的個人金額（正整數，若為個人消費則等於 totalAmount）,',
         '  "category": "從以下擇一：飲食、交通/車輛、DIY/手作、露營/戶外、生活用品、帳單/固定支出、醫療/健康、娛樂/休閒、其他",',
-        '  "isSplit": true或false（如果有提到平分、AA、分帳、先墊、先付、朋友付、他付等則為 true，否則為 false）,',
-        '  "payer": "付款人名字（如果是使用者自己付，固定填「我」；如果是別人付，填對方名字如「朋友」或「小明」）",',
-        '  "participants": ["所有參與分攤的人名陣列，包含「我」"]',
+        '  "isSplit": true或false,',
+        '  "splitDesc": "簡短分帳說明，例如『總額 $6000 / 5人平分（我出2000、凱威出3000）』，個人消費填空字串",',
+        '  "debts": [',
+        '    {"person": "對象名稱", "amount": 整數（正數代表對方欠我多少；負數代表我欠對方多少。只列與「我」直接相關的應收/應付，淨額為0不列）}',
+        '  ]',
         '}',
-        '範例1：「麥當勞吃了500塊」-> [{"item":"麥當勞","amount":500,"category":"飲食","isSplit":false,"payer":"我","participants":["我"]}]',
-        '範例2：「後面我們吃了拉麵花了400是朋友先付」-> [{"item":"拉麵","amount":400,"category":"飲食","isSplit":true,"payer":"朋友","participants":["朋友","我"]}]',
+        '計算範例：',
+        '1.「咖啡80」-> [{"item":"咖啡","totalAmount":80,"myShare":80,"category":"飲食","isSplit":false,"splitDesc":"","debts":[]}]',
+        '2.「拉麵400是朋友先付」-> [{"item":"拉麵","totalAmount":400,"myShare":200,"category":"飲食","isSplit":true,"splitDesc":"總額 $400 / 2人平分（朋友先付）","debts":[{"person":"朋友","amount":-200}]}]',
+        '3.「5個人露營花6000，我出2000，凱威出3000，剩下其他人平分」-> 5人每人應付1200，我多付800，凱威多付1800，其他3人共少付2600。與我相關的是其他3人應給我800 -> [{"item":"露營","totalAmount":6000,"myShare":1200,"category":"露營/戶外","isSplit":true,"splitDesc":"總額 $6000 / 5人平分（我出2000、凱威出3000）","debts":[{"person":"其他3人","amount":800}]}]',
         '只輸出嚴格的 JSON 陣列。'
       ].join('\n');
 
-      try {
-        const res = await fetch(url, {
-          method: 'POST',
-          headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify({
-            systemInstruction: { parts: [{ text: systemText }] },
-            contents: [{ parts: [{ text: inputText }] }],
-            generationConfig: { responseMimeType: 'application/json', temperature: 0.1 }
-          })
-        });
+      const res = await fetch(url, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          systemInstruction: { parts: [{ text: systemText }] },
+          contents: [{ parts: [{ text: inputText }] }],
+          generationConfig: {
+            responseMimeType: 'application/json',
+            temperature: 0.1,
+            thinkingConfig: { thinkingBudget: 1024 }
+          }
+        })
+      });
 
-        if (!res.ok) {
-          if (res.status === 429) throw new Error('限流 429（請等 30 秒再試）');
-          if (res.status === 400 || res.status === 403) throw new Error('金鑰無效或權限不足 (' + res.status + ')');
-          throw new Error('伺服器錯誤 ' + res.status);
-        }
-
-        const data = await res.json();
-        const rawText = data?.candidates?.[0]?.content?.parts?.[0]?.text;
-        if (!rawText) throw new Error('AI 回傳空白');
-
-        let parsed = JSON.parse(rawText);
-        if (!Array.isArray(parsed)) parsed = [parsed];
-
-        return parsed
-          .filter(x => x && x.item && Number(x.amount) > 0)
-          .map(x => {
-            const isSplit = Boolean(x.isSplit);
-            let rawPayer = String(x.payer || '我').trim();
-            let rawParticipants = Array.isArray(x.participants) ? x.participants.map(p => String(p).trim()).filter(Boolean) : ['我'];
-
-            const onlyTwo = rawParticipants.length <= 2;
-            const payer = rawPayer === '我' ? '我' : (onlyTwo ? normalizePersonName(rawPayer, activePeople) : rawPayer);
-            let participants = rawParticipants.map(p => p === '我' ? '我' : (onlyTwo ? normalizePersonName(p, activePeople) : p));
-            participants = Array.from(new Set(participants));
-            if (isSplit && participants.length < 2) participants = ['我', activePeople.length === 1 ? activePeople[0] : '朋友'];
-
-            return {
-              item: String(x.item).trim(),
-              amount: Math.round(Number(x.amount)),
-              category: String(x.category || '其他').trim(),
-              isSplit,
-              payer,
-              participants
-            };
-          });
-      } catch (err) {
-        throw err;
+      if (!res.ok) {
+        if (res.status === 429) throw new Error('限流 429（請等 30 秒再試）');
+        if (res.status === 400 || res.status === 403) throw new Error('金鑰無效或權限不足 (' + res.status + ')');
+        throw new Error('伺服器錯誤 ' + res.status);
       }
+
+      const data = await res.json();
+      const rawText = data?.candidates?.[0]?.content?.parts?.[0]?.text;
+      if (!rawText) throw new Error('AI 回傳空白');
+
+      let parsed = JSON.parse(rawText);
+      if (!Array.isArray(parsed)) parsed = [parsed];
+
+      return parsed
+        .filter(x => x && x.item && Number(x.totalAmount || x.amount) > 0)
+        .map(x => {
+          const totalAmount = Math.round(Number(x.totalAmount || x.amount));
+          const myShare = Math.round(Number(x.myShare != null ? x.myShare : totalAmount));
+          const isSplit = Boolean(x.isSplit);
+          const debts = Array.isArray(x.debts)
+            ? x.debts
+                .filter(d => d && d.person && Number(d.amount) !== 0)
+                .map(d => ({
+                  person: normalizePersonName(d.person, activePeople),
+                  amount: Math.round(Number(d.amount))
+                }))
+            : [];
+
+          return {
+            item: String(x.item).trim(),
+            totalAmount,
+            myShare: myShare >= 0 ? myShare : totalAmount,
+            category: String(x.category || '其他').trim(),
+            isSplit,
+            splitDesc: String(x.splitDesc || '').trim(),
+            debts
+          };
+        });
     }
 
     // --- 本機離線解析（備援） ---
@@ -824,12 +831,18 @@
 
       parsed.forEach(entry => {
         const nowStr = formatNow();
-        const count = entry.isSplit ? Math.max(2, entry.participants.length) : 1;
-        const myShare = entry.isSplit ? Math.round(entry.amount / count) : entry.amount;
+        const isNewFormat = Array.isArray(entry.debts);
+
+        const totalAmount = isNewFormat ? entry.totalAmount : entry.amount;
+        const count = (!isNewFormat && entry.isSplit) ? Math.max(2, entry.participants.length) : 1;
+        const myShare = isNewFormat ? entry.myShare : (entry.isSplit ? Math.round(entry.amount / count) : entry.amount);
+        const splitDesc = isNewFormat
+          ? entry.splitDesc
+          : (entry.isSplit ? `總額 $${entry.amount} / ${count}人平分（${entry.payer}先付）` : '');
 
         const sameCat = records.filter(r => r.category === entry.category);
         let isSpike = false;
-        if (sameCat.length > 0) {
+        if (sameCat.length > 0 && myShare > 0) {
           const avg = sameCat.reduce((sum, r) => sum + Number(r.amount), 0) / sameCat.length;
           if (myShare > avg * 1.5) {
             isSpike = true;
@@ -842,38 +855,52 @@
           date: nowStr,
           item: entry.item,
           amount: myShare,
-          totalAmount: entry.amount,
+          totalAmount,
           isSplit: entry.isSplit,
-          splitDesc: entry.isSplit ? `總額 $${entry.amount} / ${count}人平分（${entry.payer}先付）` : '',
+          splitDesc,
           category: entry.category,
           isSpike
         });
 
         if (entry.isSplit) {
           splitCount++;
-          const others = entry.participants.filter(p => p !== '我');
-          if (entry.payer === '我') {
-            others.forEach(person => {
+          if (isNewFormat) {
+            entry.debts.forEach(d => {
               splits.unshift({
                 id: Date.now() + Math.random(),
                 date: nowStr,
                 item: entry.item,
-                person,
-                amount: myShare,
-                totalAmount: entry.amount,
+                person: d.person,
+                amount: d.amount,
+                totalAmount,
                 settled: false
               });
             });
           } else {
-            splits.unshift({
-              id: Date.now() + Math.random(),
-              date: nowStr,
-              item: entry.item,
-              person: entry.payer,
-              amount: -myShare,
-              totalAmount: entry.amount,
-              settled: false
-            });
+            const others = entry.participants.filter(p => p !== '我');
+            if (entry.payer === '我') {
+              others.forEach(person => {
+                splits.unshift({
+                  id: Date.now() + Math.random(),
+                  date: nowStr,
+                  item: entry.item,
+                  person,
+                  amount: myShare,
+                  totalAmount,
+                  settled: false
+                });
+              });
+            } else {
+              splits.unshift({
+                id: Date.now() + Math.random(),
+                date: nowStr,
+                item: entry.item,
+                person: entry.payer,
+                amount: -myShare,
+                totalAmount,
+                settled: false
+              });
+            }
           }
         }
       });
