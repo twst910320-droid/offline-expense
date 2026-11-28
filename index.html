@@ -3,12 +3,12 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
-  <title>離線語音記帳</title>
+  <title>語音智能記帳</title>
   <link rel="manifest" href="manifest.json">
   <link rel="apple-touch-icon" href="icon-192x192.png">
   <meta name="apple-mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-status-bar-style" content="default">
-  <meta name="apple-mobile-web-app-title" content="離線記帳">
+  <meta name="apple-mobile-web-app-title" content="語音記帳">
   <meta name="theme-color" content="#4F46E5">
   <style>
     * { box-sizing: border-box; }
@@ -29,13 +29,71 @@
       margin-bottom: 12px;
     }
     h1 { font-size: 22px; margin: 0; color: #1f2937; }
-    .badge-offline {
+    .header-right {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+    .badge {
       font-size: 12px;
       padding: 4px 10px;
       border-radius: 999px;
-      background: #e0e7ff;
-      color: #3730a3;
       font-weight: 600;
+    }
+    .badge-ai { background: #dcfce7; color: #166534; }
+    .badge-offline { background: #e0e7ff; color: #3730a3; }
+
+    #settingsBtn {
+      background: #ffffff;
+      border: 1px solid #d1d5db;
+      border-radius: 10px;
+      padding: 6px 10px;
+      font-size: 14px;
+      cursor: pointer;
+    }
+
+    #settingsPanel {
+      display: none;
+      background: #ffffff;
+      border-radius: 14px;
+      padding: 14px 16px;
+      margin-bottom: 14px;
+      box-shadow: 0 2px 8px rgba(0,0,0,0.06);
+      border: 1px solid #e5e7eb;
+    }
+    .settings-title {
+      font-size: 14px;
+      font-weight: 700;
+      margin-bottom: 8px;
+      color: #1f2937;
+    }
+    .settings-desc {
+      font-size: 12px;
+      color: #6b7280;
+      margin-bottom: 10px;
+      line-height: 1.5;
+    }
+    .settings-row {
+      display: flex;
+      gap: 8px;
+    }
+    #apiKeyInput {
+      flex: 1;
+      padding: 9px 10px;
+      border: 1px solid #d1d5db;
+      border-radius: 8px;
+      font-size: 14px;
+      outline: none;
+    }
+    #saveKeyBtn {
+      padding: 0 14px;
+      background: #4F46E5;
+      color: #fff;
+      border: none;
+      border-radius: 8px;
+      font-size: 14px;
+      font-weight: 600;
+      cursor: pointer;
     }
 
     .card {
@@ -108,6 +166,7 @@
       font-weight: 600;
       cursor: pointer;
     }
+    #submitBtn:disabled { opacity: 0.6; }
     .hint {
       font-size: 12px;
       color: #9ca3af;
@@ -250,9 +309,23 @@
 <body>
   <div class="container">
     <header>
-      <h1>離線語音記帳</h1>
-      <span class="badge-offline">本機離線版</span>
+      <h1>語音智能記帳</h1>
+      <div class="header-right">
+        <span class="badge badge-offline" id="modeBadge">本機模式</span>
+        <button id="settingsBtn" title="設定 API Key">⚙️</button>
+      </div>
     </header>
+
+    <div id="settingsPanel">
+      <div class="settings-title">Gemini AI 金鑰設定（選填）</div>
+      <div class="settings-desc">
+        金鑰只會存在你手機本機，不會上傳到 GitHub。有網路時自動用 AI 精簡品項與分類；沒網路或留空時自動切換為本機離線解析。
+      </div>
+      <div class="settings-row">
+        <input id="apiKeyInput" type="password" placeholder="貼上 AIza 開頭的 Gemini API Key">
+        <button id="saveKeyBtn">儲存</button>
+      </div>
+    </div>
 
     <div class="card">
       <button id="micBtn">
@@ -262,7 +335,7 @@
       <div id="status">準備就緒，可一口氣講多筆消費</div>
 
       <div class="input-row">
-        <input id="manualInput" type="text" placeholder="例：麥當勞150、樺木合板1000、加油120">
+        <input id="manualInput" type="text" placeholder="例：麥當勞吃了500、樺木合板1000">
         <button id="submitBtn">記帳</button>
       </div>
       <div class="hint">
@@ -292,9 +365,10 @@
 
   <script>
     const STORAGE_KEY = 'offline_voice_expenses_v1';
-    let currentTab = 'category'; // 'category' | 'history'
+    const API_KEY_STORAGE = 'gemini_api_key_v1';
+    let currentTab = 'category';
 
-    // 廣義分類關鍵字庫（可依個人習慣擴充）
+    // 廣義分類關鍵字庫（離線備援用）
     const CATEGORY_RULES = [
       {
         category: 'DIY/手作',
@@ -330,24 +404,109 @@
       }
     ];
 
-    // --- 中文數字轉阿拉伯數字 ---
+    // --- 狀態徽章更新 ---
+    function updateModeBadge() {
+      const badge = document.getElementById('modeBadge');
+      const hasKey = Boolean((localStorage.getItem(API_KEY_STORAGE) || '').trim());
+      if (hasKey && navigator.onLine) {
+        badge.textContent = 'AI 連線模式';
+        badge.className = 'badge badge-ai';
+      } else {
+        badge.textContent = '本機離線模式';
+        badge.className = 'badge badge-offline';
+      }
+    }
+    window.addEventListener('online', updateModeBadge);
+    window.addEventListener('offline', updateModeBadge);
+
+    // --- 設定面板 ---
+    const settingsBtn = document.getElementById('settingsBtn');
+    const settingsPanel = document.getElementById('settingsPanel');
+    const apiKeyInput = document.getElementById('apiKeyInput');
+    const saveKeyBtn = document.getElementById('saveKeyBtn');
+
+    apiKeyInput.value = localStorage.getItem(API_KEY_STORAGE) || '';
+
+    settingsBtn.addEventListener('click', () => {
+      const isOpen = settingsPanel.style.display === 'block';
+      settingsPanel.style.display = isOpen ? 'none' : 'block';
+    });
+
+    saveKeyBtn.addEventListener('click', () => {
+      const key = apiKeyInput.value.trim();
+      if (key) {
+        localStorage.setItem(API_KEY_STORAGE, key);
+        document.getElementById('status').textContent = '已儲存 API Key，有網路時將自動使用 AI 解析';
+      } else {
+        localStorage.removeItem(API_KEY_STORAGE);
+        document.getElementById('status').textContent = '已清除 API Key，切換為本機離線模式';
+      }
+      settingsPanel.style.display = 'none';
+      updateModeBadge();
+    });
+
+    // --- Gemini AI 線上解析 ---
+    async function parseWithGemini(inputText, apiKey) {
+      const url = `https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent?key=${encodeURIComponent(apiKey)}`;
+      const systemText = [
+        '你是精準的記帳語意解析助理。',
+        '請將使用者的口語消費拆解為 JSON 陣列（Array），支援一次多筆消費。',
+        '規則：',
+        '1. item（品項名稱）必須精簡乾淨，拿掉所有多餘的動詞、時間詞、量詞與助詞（例如「麥當勞吃了500塊」-> item 為「麥當勞」；「去五金行買了樺木合板一千」-> item 為「樺木合板」）。',
+        '2. amount 必須是正整數數字。',
+        '3. category 請從以下分類擇一：飲食、交通/車輛、DIY/手作、露營/戶外、生活用品、帳單/固定支出、醫療/健康、娛樂/休閒、其他。',
+        '4. 只輸出嚴格的 JSON 陣列，範例：[{"item":"麥當勞","amount":500,"category":"飲食"}]'
+      ].join('\n');
+
+      const controller = new AbortController();
+      const timeoutId = setTimeout(() => controller.abort(), 8000);
+
+      try {
+        const res = await fetch(url, {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          signal: controller.signal,
+          body: JSON.stringify({
+            systemInstruction: { parts: [{ text: systemText }] },
+            contents: [{ parts: [{ text: inputText }] }],
+            generationConfig: {
+              responseMimeType: 'application/json',
+              temperature: 0.1
+            }
+          })
+        });
+
+        if (!res.ok) throw new Error('HTTP ' + res.status);
+        const data = await res.json();
+        const rawText = data?.candidates?.[0]?.content?.parts?.[0]?.text;
+        if (!rawText) throw new Error('Empty AI response');
+
+        let parsed = JSON.parse(rawText);
+        if (!Array.isArray(parsed)) parsed = [parsed];
+
+        return parsed
+          .filter(x => x && x.item && Number(x.amount) > 0)
+          .map(x => ({
+            item: String(x.item).trim(),
+            amount: Math.round(Number(x.amount)),
+            category: String(x.category || '其他').trim()
+          }));
+      } finally {
+        clearTimeout(timeoutId);
+      }
+    }
+
+    // --- 中文數字轉阿拉伯數字（本機備援） ---
     function chineseNumToInt(str) {
       const digitMap = { '零':0, '〇':0, '一':1, '二':2, '兩':2, '两':2, '三':3, '四':4, '五':5, '六':6, '七':7, '八':8, '九':9 };
       const unitMap = { '十':10, '百':100, '千':1000, '萬':10000, '万':10000 };
 
-      // 處理口語簡寫：例如 一百五 -> 150、兩千三 -> 2300、一萬二 -> 12000
       const shorthand = str.match(/^([一二兩两三四五六七八九])([百千萬万])([一二兩两三四五六七八九])$/);
       if (shorthand) {
-        const d1 = digitMap[shorthand[1]];
-        const u = unitMap[shorthand[2]];
-        const d2 = digitMap[shorthand[3]];
-        return d1 * u + d2 * (u / 10);
+        return digitMap[shorthand[1]] * unitMap[shorthand[2]] + digitMap[shorthand[3]] * (unitMap[shorthand[2]] / 10);
       }
 
-      let total = 0;
-      let section = 0;
-      let number = 0;
-
+      let total = 0, section = 0, number = 0;
       for (let i = 0; i < str.length; i++) {
         const ch = str[i];
         if (ch in digitMap) {
@@ -359,9 +518,7 @@
             total += section;
             section = 0;
           } else {
-            if (number === 0 && unit === 10 && section === 0) {
-              number = 1; // 「十五」-> 15
-            }
+            if (number === 0 && unit === 10 && section === 0) number = 1;
             section += number * unit;
           }
           number = 0;
@@ -371,41 +528,35 @@
     }
 
     function normalizeChineseNumbers(text) {
-      // 只轉換包含單位（十/百/千/萬）的中文數字，避免誤傷「一個」「兩次」
       return text.replace(/[一二兩两三四五六七八九零〇]*[十百千萬万][一二兩两三四五六七八九零〇十百千]*/g, (match) => {
         const val = chineseNumToInt(match);
         return val > 0 ? String(val) : match;
       });
     }
 
-    // --- 廣義分類判斷 ---
     function classifyCategory(rawText) {
       const lower = rawText.toLowerCase();
       for (const rule of CATEGORY_RULES) {
         for (const kw of rule.keywords) {
-          if (lower.includes(kw)) {
-            return rule.category;
-          }
+          if (lower.includes(kw)) return rule.category;
         }
       }
       return '其他';
     }
 
-    // --- 清理品項名稱 ---
+    // 強化版清理規則：同時清掉開頭與結尾（金額前）的口語動詞
     function cleanItemName(str) {
       let s = str
         .replace(/^(還有|然後|以及|另外|再來|接著|加上|跟|和|與|又|再|去|在|幫|替|給)+/g, '')
-        .replace(/^(中午|早上|晚上|剛剛|剛才|今天|昨天)?(去)?/g, '')
-        .replace(/^(買了|買|花了|花|付了|付|吃了|吃|喝了|喝|繳了|繳)+/g, '')
-        .replace(/(花了|花|共|總共|一共|大約|大概|塊錢|塊|元|新台幣|台幣|\$)+$/g, '')
+        .replace(/^(中午|早上|晚上|剛剛|剛才|今天|昨天)?(去|在)?/g, '')
+        .replace(/^(買了|買|花了|花|付了|付|吃了|吃|喝了|喝|繳了|繳|點了|點|刷了|刷)+/g, '')
+        .replace(/(吃了|喝了|買了|點了|花了|付了|繳了|刷了|加了|換了|消費了|消費|一共|總共|共|大約|大概|塊錢|塊|元|新台幣|台幣|\$|\s)+$/g, '')
         .trim();
       return s || '未命名消費';
     }
 
-    // --- 複合消費解析引擎 ---
-    function parseExpenses(inputText) {
+    function parseExpensesLocal(inputText) {
       const normalized = normalizeChineseNumbers(inputText.trim());
-      // 先依標點或連接詞切分
       const roughParts = normalized.split(/[，,、。；;\n]+|\s*(?:然後|還有|以及|另外|加上)\s*/);
       const results = [];
 
@@ -413,7 +564,6 @@
         part = part.trim();
         if (!part) continue;
 
-        // 處理同一句裡多組「項目+金額」，例如「麥當勞150跟咖啡80」或「早餐80 飲料50」
         const pairRegex = /([^\d]+?)(\d+(?:\.\d+)?)\s*(?:塊錢|塊|元|nt\$|\$)?/gi;
         let match;
         let matchedAny = false;
@@ -429,7 +579,6 @@
           }
         }
 
-        // 處理「金額在前面」的語序，例如「150元麥當勞」
         if (!matchedAny) {
           const revMatch = part.match(/^(\d+(?:\.\d+)?)\s*(?:塊錢|塊|元|nt\$|\$)?\s*(.+)$/i);
           if (revMatch) {
@@ -465,10 +614,11 @@
       return `${pad(d.getMonth() + 1)}/${pad(d.getDate())} ${pad(d.getHours())}:${pad(d.getMinutes())}`;
     }
 
-    // --- 核心記帳與開銷警示 ---
-    function processInput(text) {
+    // --- 核心記帳流程（混合 AI / 離線） ---
+    async function processInput(text) {
       const statusDiv = document.getElementById('status');
       const warningBox = document.getElementById('warningBox');
+      const submitBtn = document.getElementById('submitBtn');
       warningBox.style.display = 'none';
       warningBox.textContent = '';
 
@@ -477,7 +627,26 @@
         return;
       }
 
-      const parsed = parseExpenses(text);
+      submitBtn.disabled = true;
+      let parsed = [];
+      let usedAI = false;
+      const apiKey = (localStorage.getItem(API_KEY_STORAGE) || '').trim();
+
+      if (apiKey && navigator.onLine) {
+        statusDiv.textContent = 'AI 解析中...';
+        try {
+          parsed = await parseWithGemini(text, apiKey);
+          usedAI = true;
+        } catch (err) {
+          console.warn('Gemini 失敗，切換本機解析:', err);
+          parsed = parseExpensesLocal(text);
+        }
+      } else {
+        parsed = parseExpensesLocal(text);
+      }
+
+      submitBtn.disabled = false;
+
       if (parsed.length === 0) {
         statusDiv.textContent = `辨識不到金額：「${text}」，請加上數字再試一次`;
         return;
@@ -487,7 +656,6 @@
       const warnings = [];
 
       parsed.forEach(entry => {
-        // 計算該分類歷史平均
         const sameCat = records.filter(r => r.category === entry.category);
         let isSpike = false;
 
@@ -510,7 +678,7 @@
       });
 
       saveRecords(records);
-      statusDiv.textContent = `已記錄 ${parsed.length} 筆消費！`;
+      statusDiv.textContent = `已記錄 ${parsed.length} 筆消費（${usedAI ? 'AI 解析' : '本機解析'}）`;
 
       if (warnings.length > 0) {
         warningBox.textContent = warnings.join('\n');
@@ -526,7 +694,6 @@
       render();
     }
 
-    // --- 畫面渲染 ---
     function render() {
       const records = loadRecords();
       const listDiv = document.getElementById('expenseList');
@@ -536,12 +703,11 @@
       totalEl.textContent = `$${total.toLocaleString()}`;
 
       if (records.length === 0) {
-        listDiv.innerHTML = '<div class="empty">目前還沒有記帳紀錄，試著說「買樺木合板1000、麥當勞150」吧！</div>';
+        listDiv.innerHTML = '<div class="empty">目前還沒有記帳紀錄，試著說「麥當勞吃了500、樺木合板1000」吧！</div>';
         return;
       }
 
       if (currentTab === 'category') {
-        // 分類總覽：外層顯示分類與總額，點開看裡面的品項明細
         const groups = {};
         records.forEach(r => {
           if (!groups[r.category]) groups[r.category] = [];
@@ -586,7 +752,6 @@
           `;
         }).join('');
       } else {
-        // 逐筆紀錄：外層顯示分類與金額，點開看品項與時間
         listDiv.innerHTML = records.map(r => `
           <details>
             <summary>
@@ -685,19 +850,16 @@
       }
     });
 
-    // 手動/鍵盤語音送出
     document.getElementById('submitBtn').addEventListener('click', () => {
       const input = document.getElementById('manualInput');
-      processInput(input.value);
+      const val = input.value;
       input.value = '';
+      processInput(val);
     });
     document.getElementById('manualInput').addEventListener('keydown', (e) => {
-      if (e.key === 'Enter') {
-        document.getElementById('submitBtn').click();
-      }
+      if (e.key === 'Enter') document.getElementById('submitBtn').click();
     });
 
-    // 分頁切換
     document.getElementById('tabCategory').addEventListener('click', () => {
       currentTab = 'category';
       document.getElementById('tabCategory').classList.add('active');
@@ -711,7 +873,6 @@
       render();
     });
 
-    // 匯出 CSV
     document.getElementById('exportBtn').addEventListener('click', () => {
       const records = loadRecords();
       if (records.length === 0) {
@@ -731,7 +892,6 @@
       URL.revokeObjectURL(url);
     });
 
-    // 清除全部
     document.getElementById('clearBtn').addEventListener('click', () => {
       if (confirm('確定要清除所有本機記帳紀錄嗎？此動作無法復原。')) {
         localStorage.removeItem(STORAGE_KEY);
@@ -740,13 +900,13 @@
       }
     });
 
-    // 註冊 Service Worker（離線快取）
     if ('serviceWorker' in navigator) {
       window.addEventListener('load', () => {
         navigator.serviceWorker.register('./sw.js').catch(err => console.log('SW failed:', err));
       });
     }
 
+    updateModeBadge();
     render();
   </script>
 </body>
