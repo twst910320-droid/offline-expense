@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
-  <title>語音智能記帳</title>
+  <title>語音智能記帳＆分帳</title>
   <link rel="manifest" href="manifest.json">
   <link rel="apple-touch-icon" href="icon-192x192.png">
   <meta name="apple-mobile-web-app-capable" content="yes">
@@ -28,7 +28,7 @@
       align-items: center;
       margin-bottom: 12px;
     }
-    h1 { font-size: 22px; margin: 0; color: #1f2937; }
+    h1 { font-size: 20px; margin: 0; color: #1f2937; }
     .header-right {
       display: flex;
       align-items: center;
@@ -61,22 +61,9 @@
       box-shadow: 0 2px 8px rgba(0,0,0,0.06);
       border: 1px solid #e5e7eb;
     }
-    .settings-title {
-      font-size: 14px;
-      font-weight: 700;
-      margin-bottom: 8px;
-      color: #1f2937;
-    }
-    .settings-desc {
-      font-size: 12px;
-      color: #6b7280;
-      margin-bottom: 10px;
-      line-height: 1.5;
-    }
-    .settings-row {
-      display: flex;
-      gap: 8px;
-    }
+    .settings-title { font-size: 14px; font-weight: 700; margin-bottom: 6px; color: #1f2937; }
+    .settings-desc { font-size: 12px; color: #6b7280; margin-bottom: 10px; line-height: 1.5; }
+    .settings-row { display: flex; gap: 8px; }
     #apiKeyInput {
       flex: 1;
       padding: 9px 10px;
@@ -109,14 +96,14 @@
       flex-direction: column;
       align-items: center;
       justify-content: center;
-      width: 116px;
-      height: 116px;
-      margin: 6px auto 14px;
+      width: 112px;
+      height: 112px;
+      margin: 4px auto 12px;
       border-radius: 50%;
       background-color: #4F46E5;
       color: white;
       border: none;
-      font-size: 16px;
+      font-size: 15px;
       font-weight: bold;
       box-shadow: 0 6px 16px rgba(79, 70, 229, 0.3);
       cursor: pointer;
@@ -128,7 +115,7 @@
       box-shadow: 0 6px 16px rgba(239, 68, 68, 0.35);
       animation: pulse 1.5s infinite;
     }
-    .mic-icon { font-size: 32px; margin-bottom: 4px; }
+    .mic-icon { font-size: 30px; margin-bottom: 4px; }
     @keyframes pulse {
       0% { box-shadow: 0 0 0 0 rgba(239, 68, 68, 0.7); }
       70% { box-shadow: 0 0 0 18px rgba(239, 68, 68, 0); }
@@ -140,13 +127,10 @@
       color: #6b7280;
       font-size: 14px;
       min-height: 20px;
-      margin-bottom: 14px;
+      margin-bottom: 12px;
     }
 
-    .input-row {
-      display: flex;
-      gap: 8px;
-    }
+    .input-row { display: flex; gap: 8px; }
     #manualInput {
       flex: 1;
       padding: 11px 12px;
@@ -187,15 +171,22 @@
       white-space: pre-line;
     }
 
-    .summary-bar {
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      margin-bottom: 12px;
-      padding: 0 4px;
+    .summary-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+      margin-bottom: 14px;
     }
-    .total-label { font-size: 14px; color: #6b7280; }
-    .total-amount { font-size: 22px; font-weight: 800; color: #111827; }
+    .summary-box {
+      background: #ffffff;
+      border-radius: 12px;
+      padding: 12px 14px;
+      border: 1px solid #e5e7eb;
+    }
+    .summary-label { font-size: 12px; color: #6b7280; margin-bottom: 4px; }
+    .summary-val { font-size: 20px; font-weight: 800; color: #111827; }
+    .val-green { color: #059669; }
+    .val-red { color: #dc2626; }
 
     .tabs {
       display: flex;
@@ -203,14 +194,15 @@
       border-radius: 10px;
       padding: 4px;
       margin-bottom: 14px;
+      gap: 2px;
     }
     .tab-btn {
       flex: 1;
-      padding: 8px 0;
+      padding: 8px 4px;
       border: none;
       background: transparent;
       border-radius: 8px;
-      font-size: 14px;
+      font-size: 13px;
       font-weight: 600;
       color: #4b5563;
       cursor: pointer;
@@ -230,7 +222,7 @@
       border: 1px solid #e5e7eb;
     }
     summary {
-      font-size: 16px;
+      font-size: 15px;
       font-weight: 700;
       cursor: pointer;
       display: flex;
@@ -240,13 +232,21 @@
       outline: none;
     }
     summary::-webkit-details-marker { display: none; }
-    .cat-left { display: flex; align-items: center; gap: 8px; }
+    .cat-left { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; }
     .cat-count { font-size: 12px; font-weight: 500; color: #6b7280; }
-    .amount { color: #ef4444; font-size: 17px; font-weight: 700; }
+    .amount { color: #ef4444; font-size: 16px; font-weight: 700; white-space: nowrap; }
     .spike-tag {
       font-size: 11px;
       background: #fee2e2;
       color: #b91c1c;
+      padding: 2px 6px;
+      border-radius: 6px;
+      font-weight: 600;
+    }
+    .split-tag {
+      font-size: 11px;
+      background: #fef3c7;
+      color: #92400e;
       padding: 2px 6px;
       border-radius: 6px;
       font-weight: 600;
@@ -263,11 +263,13 @@
       display: flex;
       justify-content: space-between;
       align-items: center;
-      padding: 6px 0;
+      padding: 7px 0;
       border-bottom: 1px dashed #f3f4f6;
+      gap: 8px;
     }
     .detail-row:last-child { border-bottom: none; }
     .item-name { font-weight: 600; color: #1f2937; }
+    .item-sub { font-size: 12px; color: #6b7280; margin-top: 2px; }
     .item-date { font-size: 12px; color: #9ca3af; }
     .del-btn {
       background: #fee2e2;
@@ -277,14 +279,40 @@
       padding: 4px 8px;
       font-size: 12px;
       cursor: pointer;
-      margin-left: 8px;
+      margin-left: 6px;
     }
 
-    .tools {
+    /* 分帳結算卡片 */
+    .settle-card {
+      background: #ffffff;
+      border-radius: 12px;
+      padding: 14px 16px;
+      margin-bottom: 10px;
+      border: 1px solid #e5e7eb;
       display: flex;
-      gap: 8px;
-      margin-top: 20px;
+      justify-content: space-between;
+      align-items: center;
     }
+    .settle-info { font-size: 15px; font-weight: 700; color: #1f2937; }
+    .settle-sub { font-size: 12px; color: #6b7280; margin-top: 2px; }
+    .settle-btn {
+      background: #10b981;
+      color: #ffffff;
+      border: none;
+      border-radius: 8px;
+      padding: 7px 12px;
+      font-size: 13px;
+      font-weight: 600;
+      cursor: pointer;
+    }
+    .section-title {
+      font-size: 13px;
+      font-weight: 700;
+      color: #6b7280;
+      margin: 14px 4px 8px;
+    }
+
+    .tools { display: flex; gap: 8px; margin-top: 20px; }
     .tool-btn {
       flex: 1;
       padding: 10px;
@@ -301,15 +329,16 @@
     .empty {
       text-align: center;
       color: #9ca3af;
-      padding: 28px 0;
+      padding: 26px 10px;
       font-size: 14px;
+      line-height: 1.6;
     }
   </style>
 </head>
 <body>
   <div class="container">
     <header>
-      <h1>語音智能記帳</h1>
+      <h1>語音記帳＆分帳</h1>
       <div class="header-right">
         <span class="badge badge-offline" id="modeBadge">本機模式</span>
         <button id="settingsBtn" title="設定 API Key">⚙️</button>
@@ -319,10 +348,10 @@
     <div id="settingsPanel">
       <div class="settings-title">Gemini AI 金鑰設定（選填）</div>
       <div class="settings-desc">
-        金鑰只會存在你手機本機，不會上傳到 GitHub。有網路時自動用 AI 精簡品項與分類；沒網路或留空時自動切換為本機離線解析。
+        金鑰只存在你手機本機。有網路時自動用 AI 拆解個人消費與分帳；沒網路時自動切換本機解析。
       </div>
       <div class="settings-row">
-        <input id="apiKeyInput" type="password" placeholder="貼上 AIza 開頭的 Gemini API Key">
+        <input id="apiKeyInput" type="password" placeholder="貼上 Gemini API Key">
         <button id="saveKeyBtn">儲存</button>
       </div>
     </div>
@@ -332,79 +361,61 @@
         <span class="mic-icon">🎙️</span>
         <span id="micLabel">點擊說話</span>
       </button>
-      <div id="status">準備就緒，可一口氣講多筆消費</div>
+      <div id="status">準備就緒，支援個人記帳與多人分帳</div>
 
       <div class="input-row">
-        <input id="manualInput" type="text" placeholder="例：麥當勞吃了500、樺木合板1000">
+        <input id="manualInput" type="text" placeholder="例：烤肉1500我先付，跟小明小華平分">
         <button id="submitBtn">記帳</button>
       </div>
       <div class="hint">
-        💡 無網路時，點輸入框並按手機鍵盤上的「麥克風」即可離線語音輸入。
+        💡 分帳說法：「火鍋1200我先墊，三人平分」或「營地1800小明先付，跟我平分」。個人帳只計入你自己的分攤額。
       </div>
     </div>
 
     <div id="warningBox"></div>
 
-    <div class="summary-bar">
-      <span class="total-label">累計總支出</span>
-      <span class="total-amount" id="totalAmount">$0</span>
+    <div class="summary-grid">
+      <div class="summary-box">
+        <div class="summary-label">你的個人總支出</div>
+        <div class="summary-val" id="totalAmount">$0</div>
+      </div>
+      <div class="summary-box">
+        <div class="summary-label">分帳淨額（應收／應付）</div>
+        <div class="summary-val" id="splitNetAmount">$0</div>
+      </div>
     </div>
 
     <div class="tabs">
-      <button class="tab-btn active" id="tabCategory">分類總覽（點開看明細）</button>
+      <button class="tab-btn active" id="tabCategory">分類總覽</button>
       <button class="tab-btn" id="tabHistory">逐筆紀錄</button>
+      <button class="tab-btn" id="tabSplit">分帳結算</button>
     </div>
 
-    <div id="expenseList"></div>
+    <div id="contentArea"></div>
 
     <div class="tools">
       <button class="tool-btn" id="exportBtn">匯出 CSV 備份</button>
-      <button class="tool-btn danger" id="clearBtn">清除全部紀錄</button>
+      <button class="tool-btn danger" id="clearBtn">清除全部資料</button>
     </div>
   </div>
 
   <script>
     const STORAGE_KEY = 'offline_voice_expenses_v1';
+    const SPLIT_KEY = 'offline_voice_splits_v1';
     const API_KEY_STORAGE = 'gemini_api_key_v1';
-    let currentTab = 'category';
+    let currentTab = 'category'; // 'category' | 'history' | 'split'
 
-    // 廣義分類關鍵字庫（離線備援用）
     const CATEGORY_RULES = [
-      {
-        category: 'DIY/手作',
-        keywords: ['木', '合板', '夾板', '胡桃', '螺絲', '五金', '工具', '膠', '漆', '砂紙', '鋸', '刀', '電池', '焊', '線', '模組', '晶片', '零件', '喇叭', '擴大機', '電子', '開關', '材料', '耗材', '板材', '電鑽', '油漆', '培林', '軸承', '束帶', '膠帶', '轉接']
-      },
-      {
-        category: '露營/戶外',
-        keywords: ['露營', '野營', '帳篷', '瓦斯', '睡袋', '營區', '營地', '火種', '柴', '爐', '冰桶', '濾心', '濾水', '水袋', '登山', '裝備', '摺疊', '營釘', '天幕', '頭燈', '營燈', '登山杖', '野炊']
-      },
-      {
-        category: '交通/車輛',
-        keywords: ['加油', '油錢', '機油', '停車', '過路費', '高鐵', '火車', '捷運', '公車', '計程車', 'uber', '輪胎', '保養', '修車', '洗車', '車費', '車票', '安全帽', '機車', '汽車', '火星塞', '煞車', '雨刷', '驗車', 'etag']
-      },
-      {
-        category: '飲食',
-        keywords: ['吃', '喝', '餐', '飯', '麵', '麥當勞', '肯德基', '咖啡', '飲料', '茶', '便當', '全聯', '超市', '買菜', '菜', '蛋', '肉', '水', '零食', '宵夜', '早餐', '午餐', '晚餐', '火鍋', '燒肉', '滷味', '雞排', '水果', '超商', '7-11', '全家', '萊爾富', '麵包', '吐司', '牛奶', '豆漿', '壽司', '拉麵', '牛排', '漢堡', '炸雞', '披薩', '水餃', '鍋貼', '鹽酥雞', '手搖', '奶茶', '烏龍', '酒', '啤酒']
-      },
-      {
-        category: '生活用品',
-        keywords: ['衛生紙', '洗髮', '沐浴', '牙膏', '牙刷', '洗衣', '清潔', '日用', '雜貨', '垃圾袋', '家樂福', '寶雅', '小北', '好市多', '大潤發', '衣', '褲', '鞋', '襪', '毛巾', '棉被', '枕頭', '收納', '衣架', '肥皂', '面紙', '濕紙巾', '除濕']
-      },
-      {
-        category: '帳單/固定支出',
-        keywords: ['房租', '水費', '電費', '瓦斯費', '網路', '寬頻', '電話費', '手機費', '保險', '稅', '管理費', '訂閱', '月費', '學費', '卡費']
-      },
-      {
-        category: '醫療/健康',
-        keywords: ['藥', '看病', '診所', '醫院', '掛號', '保健', '維他命', '口罩', '牙醫', '中醫', '貼布', '健檢', '物理治療']
-      },
-      {
-        category: '娛樂/休閒',
-        keywords: ['遊戲', '電影', '唱歌', 'ktv', '書', '漫畫', '點數', '玩具', '旅遊', '門票', '住宿', '飯店', '民宿', '溫泉', '泡湯', '球', '健身', '運動', 'steam', '展覽']
-      }
+      { category: 'DIY/手作', keywords: ['木', '合板', '夾板', '胡桃', '螺絲', '五金', '工具', '膠', '漆', '砂紙', '鋸', '刀', '電池', '焊', '線', '模組', '晶片', '零件', '喇叭', '擴大機', '電子', '開關', '材料', '耗材', '板材', '電鑽', '油漆', '束帶', '膠帶'] },
+      { category: '露營/戶外', keywords: ['露營', '野營', '帳篷', '瓦斯', '睡袋', '營區', '營地', '火種', '柴', '爐', '冰桶', '濾心', '濾水', '水袋', '登山', '裝備', '摺疊', '營釘', '天幕', '頭燈', '營燈', '烤肉'] },
+      { category: '交通/車輛', keywords: ['加油', '油錢', '機油', '停車', '過路費', '高鐵', '火車', '捷運', '公車', '計程車', 'uber', '輪胎', '保養', '修車', '洗車', '車費', '車票', '安全帽', '機車', '汽車'] },
+      { category: '飲食', keywords: ['吃', '喝', '餐', '飯', '麵', '麥當勞', '肯德基', '咖啡', '飲料', '茶', '便當', '全聯', '超市', '買菜', '菜', '蛋', '肉', '水', '零食', '宵夜', '早餐', '午餐', '晚餐', '火鍋', '燒肉', '滷味', '雞排', '水果', '超商', '7-11', '全家', '麵包', '壽司', '拉麵', '牛排', '漢堡', '炸雞', '披薩', '水餃', '鹽酥雞', '手搖', '奶茶', '酒', '啤酒'] },
+      { category: '生活用品', keywords: ['衛生紙', '洗髮', '沐浴', '牙膏', '牙刷', '洗衣', '清潔', '日用', '雜貨', '垃圾袋', '家樂福', '寶雅', '小北', '好市多', '衣', '褲', '鞋', '襪', '毛巾', '收納'] },
+      { category: '帳單/固定支出', keywords: ['房租', '水費', '電費', '瓦斯費', '網路', '寬頻', '電話費', '手機費', '保險', '稅', '管理費', '訂閱', '月費'] },
+      { category: '醫療/健康', keywords: ['藥', '看病', '診所', '醫院', '掛號', '保健', '維他命', '口罩', '牙醫', '中醫'] },
+      { category: '娛樂/休閒', keywords: ['遊戲', '電影', '唱歌', 'ktv', '書', '漫畫', '點數', '旅遊', '門票', '住宿', '飯店', '民宿', '溫泉', '泡湯', '健身', '運動', '展覽'] }
     ];
 
-    // --- 狀態徽章更新 ---
     function updateModeBadge() {
       const badge = document.getElementById('modeBadge');
       const hasKey = Boolean((localStorage.getItem(API_KEY_STORAGE) || '').trim());
@@ -419,17 +430,15 @@
     window.addEventListener('online', updateModeBadge);
     window.addEventListener('offline', updateModeBadge);
 
-    // --- 設定面板 ---
+    // 設定面板
     const settingsBtn = document.getElementById('settingsBtn');
     const settingsPanel = document.getElementById('settingsPanel');
     const apiKeyInput = document.getElementById('apiKeyInput');
     const saveKeyBtn = document.getElementById('saveKeyBtn');
-
     apiKeyInput.value = localStorage.getItem(API_KEY_STORAGE) || '';
 
     settingsBtn.addEventListener('click', () => {
-      const isOpen = settingsPanel.style.display === 'block';
-      settingsPanel.style.display = isOpen ? 'none' : 'block';
+      settingsPanel.style.display = settingsPanel.style.display === 'block' ? 'none' : 'block';
     });
 
     saveKeyBtn.addEventListener('click', () => {
@@ -445,21 +454,29 @@
       updateModeBadge();
     });
 
-    // --- Gemini AI 線上解析 ---
+    // --- Gemini AI 線上解析（支援個人記帳＋分帳連動） ---
     async function parseWithGemini(inputText, apiKey) {
       const url = `https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent?key=${encodeURIComponent(apiKey)}`;
       const systemText = [
-        '你是精準的記帳語意解析助理。',
-        '請將使用者的口語消費拆解為 JSON 陣列（Array），支援一次多筆消費。',
-        '規則：',
-        '1. item（品項名稱）必須精簡乾淨，拿掉所有多餘的動詞、時間詞、量詞與助詞（例如「麥當勞吃了500塊」-> item 為「麥當勞」；「去五金行買了樺木合板一千」-> item 為「樺木合板」）。',
-        '2. amount 必須是正整數數字。',
-        '3. category 請從以下分類擇一：飲食、交通/車輛、DIY/手作、露營/戶外、生活用品、帳單/固定支出、醫療/健康、娛樂/休閒、其他。',
-        '4. 只輸出嚴格的 JSON 陣列，範例：[{"item":"麥當勞","amount":500,"category":"飲食"}]'
+        '你是精準的記帳與分帳語意解析助理。',
+        '請將使用者的口語消費拆解為 JSON 陣列（Array），支援一次講多筆，也支援分帳。',
+        '每筆物件格式如下：',
+        '{',
+        '  "item": "精簡乾淨的品項名稱（去除吃了/買了/先付等贅詞）",',
+        '  "amount": 總金額正整數,',
+        '  "category": "從以下擇一：飲食、交通/車輛、DIY/手作、露營/戶外、生活用品、帳單/固定支出、醫療/健康、娛樂/休閒、其他",',
+        '  "isSplit": true或false（如果有提到平分、AA、分帳、先墊、先付、幫買等則為 true，否則為 false）,',
+        '  "payer": "付款人名字（如果是使用者自己付，固定填「我」；如果是別人付，填對方名字如「小明」）",',
+        '  "participants": ["所有參與分攤的人名陣列，包含「我」。若只說『三人平分』沒講名字，填 [\"我\",\"朋友1\",\"朋友2\"]"]',
+        '}',
+        '範例1：「麥當勞吃了500塊」-> [{"item":"麥當勞","amount":500,"category":"飲食","isSplit":false,"payer":"我","participants":["我"]}]',
+        '範例2：「烤肉1500我先付，跟小明小華平分」-> [{"item":"烤肉","amount":1500,"category":"露營/戶外","isSplit":true,"payer":"我","participants":["我","小明","小華"]}]',
+        '範例3：「營地費1800小明先付，跟我平分」-> [{"item":"營地費","amount":1800,"category":"露營/戶外","isSplit":true,"payer":"小明","participants":["小明","我"]}]',
+        '只輸出嚴格的 JSON 陣列。'
       ].join('\n');
 
       const controller = new AbortController();
-      const timeoutId = setTimeout(() => controller.abort(), 8000);
+      const timeoutId = setTimeout(() => controller.abort(), 9000);
 
       try {
         const res = await fetch(url, {
@@ -469,13 +486,9 @@
           body: JSON.stringify({
             systemInstruction: { parts: [{ text: systemText }] },
             contents: [{ parts: [{ text: inputText }] }],
-            generationConfig: {
-              responseMimeType: 'application/json',
-              temperature: 0.1
-            }
+            generationConfig: { responseMimeType: 'application/json', temperature: 0.1 }
           })
         });
-
         if (!res.ok) throw new Error('HTTP ' + res.status);
         const data = await res.json();
         const rawText = data?.candidates?.[0]?.content?.parts?.[0]?.text;
@@ -486,41 +499,40 @@
 
         return parsed
           .filter(x => x && x.item && Number(x.amount) > 0)
-          .map(x => ({
-            item: String(x.item).trim(),
-            amount: Math.round(Number(x.amount)),
-            category: String(x.category || '其他').trim()
-          }));
+          .map(x => {
+            const isSplit = Boolean(x.isSplit);
+            const payer = String(x.payer || '我').trim();
+            let participants = Array.isArray(x.participants) ? x.participants.map(p => String(p).trim()).filter(Boolean) : ['我'];
+            if (isSplit && participants.length < 2) participants = ['我', '朋友1'];
+            return {
+              item: String(x.item).trim(),
+              amount: Math.round(Number(x.amount)),
+              category: String(x.category || '其他').trim(),
+              isSplit,
+              payer,
+              participants
+            };
+          });
       } finally {
         clearTimeout(timeoutId);
       }
     }
 
-    // --- 中文數字轉阿拉伯數字（本機備援） ---
+    // --- 本機離線解析（含中文數字、贅詞清理與分帳判斷） ---
     function chineseNumToInt(str) {
       const digitMap = { '零':0, '〇':0, '一':1, '二':2, '兩':2, '两':2, '三':3, '四':4, '五':5, '六':6, '七':7, '八':8, '九':9 };
       const unitMap = { '十':10, '百':100, '千':1000, '萬':10000, '万':10000 };
-
       const shorthand = str.match(/^([一二兩两三四五六七八九])([百千萬万])([一二兩两三四五六七八九])$/);
-      if (shorthand) {
-        return digitMap[shorthand[1]] * unitMap[shorthand[2]] + digitMap[shorthand[3]] * (unitMap[shorthand[2]] / 10);
-      }
+      if (shorthand) return digitMap[shorthand[1]] * unitMap[shorthand[2]] + digitMap[shorthand[3]] * (unitMap[shorthand[2]] / 10);
 
       let total = 0, section = 0, number = 0;
       for (let i = 0; i < str.length; i++) {
         const ch = str[i];
-        if (ch in digitMap) {
-          number = digitMap[ch];
-        } else if (ch in unitMap) {
+        if (ch in digitMap) number = digitMap[ch];
+        else if (ch in unitMap) {
           const unit = unitMap[ch];
-          if (unit === 10000) {
-            section = (section + number) * unit;
-            total += section;
-            section = 0;
-          } else {
-            if (number === 0 && unit === 10 && section === 0) number = 1;
-            section += number * unit;
-          }
+          if (unit === 10000) { section = (section + number) * unit; total += section; section = 0; }
+          else { if (number === 0 && unit === 10 && section === 0) number = 1; section += number * unit; }
           number = 0;
         }
       }
@@ -528,9 +540,9 @@
     }
 
     function normalizeChineseNumbers(text) {
-      return text.replace(/[一二兩两三四五六七八九零〇]*[十百千萬万][一二兩两三四五六七八九零〇十百千]*/g, (match) => {
-        const val = chineseNumToInt(match);
-        return val > 0 ? String(val) : match;
+      return text.replace(/[一二兩两三四五六七八九零〇]*[十百千萬万][一二兩两三四五六七八九零〇十百千]*/g, (m) => {
+        const val = chineseNumToInt(m);
+        return val > 0 ? String(val) : m;
       });
     }
 
@@ -544,7 +556,6 @@
       return '其他';
     }
 
-    // 強化版清理規則：同時清掉開頭與結尾（金額前）的口語動詞
     function cleanItemName(str) {
       let s = str
         .replace(/^(還有|然後|以及|另外|再來|接著|加上|跟|和|與|又|再|去|在|幫|替|給)+/g, '')
@@ -555,30 +566,86 @@
       return s || '未命名消費';
     }
 
+    function parseLocalSplitInfo(fullText) {
+      const splitTrigger = /(平分|分帳|均分|aa|ＡＡ|先墊|先付)/i;
+      if (!splitTrigger.test(fullText)) return null;
+
+      // 判斷付款人
+      let payer = '我';
+      const otherPayerMatch = fullText.match(/([^\s，,、。；;我]{1,4})(?:先付|先墊|付的|墊的|出錢)/);
+      if (otherPayerMatch && !/我/.test(otherPayerMatch[1])) {
+        payer = otherPayerMatch[1];
+      }
+
+      // 判斷參與者：先找「跟XXX平分」或「和XXX平分」
+      let participants = [payer];
+      if (!participants.includes('我')) participants.push('我');
+
+      const withMatch = fullText.match(/(?:跟|和|與)([^，,。；;]+?)(?:平分|分帳|均分|aa)/i);
+      if (withMatch) {
+        const rawNames = withMatch[1].replace(/一起|大家|兩個人|三個人|四個人/g, '').trim();
+        const names = rawNames.split(/[、,，\s和跟與]+/).map(s => s.trim()).filter(s => s && s !== '我' && s !== payer);
+        names.forEach(n => { if (!participants.includes(n)) participants.push(n); });
+      }
+
+      // 如果只有人數，例如「三人平分」「4個人平分」
+      const countMap = { '兩':2, '两':2, '二':2, '三':3, '四':4, '五':5, '六':6, '七':7, '八':8, '九':9 };
+      const countMatch = fullText.match(/([2-9]|[兩两二三四五六七八九])\s*(?:個)?人/);
+      if (countMatch && participants.length < 2) {
+        const targetCount = Number(countMatch[1]) || countMap[countMatch[1]] || 2;
+        let idx = 1;
+        while (participants.length < targetCount) {
+          participants.push(`朋友${idx++}`);
+        }
+      }
+
+      if (participants.length < 2) participants.push('朋友1');
+      return { isSplit: true, payer, participants };
+    }
+
     function parseExpensesLocal(inputText) {
       const normalized = normalizeChineseNumbers(inputText.trim());
+      const splitInfo = parseLocalSplitInfo(normalized);
+
+      // 若是分帳句子，先抽掉分帳描述尾巴再抓品項與金額
+      if (splitInfo) {
+        const mainPart = normalized.split(/[，,。；;]|(?:我先|先付|先墊|跟|和|與|平分|分帳|均分|aa)/i)[0].trim();
+        const m = mainPart.match(/([^\d]+?)(\d+(?:\.\d+)?)/) || normalized.match(/([^\d]+?)(\d+(?:\.\d+)?)/);
+        if (m) {
+          const rawItem = m[1].trim();
+          const amount = Math.round(Number(m[2]));
+          if (amount > 0) {
+            const item = cleanItemName(rawItem);
+            return [{
+              item,
+              amount,
+              category: classifyCategory(rawItem + ' ' + item),
+              isSplit: true,
+              payer: splitInfo.payer,
+              participants: splitInfo.participants
+            }];
+          }
+        }
+      }
+
+      // 一般個人複合消費
       const roughParts = normalized.split(/[，,、。；;\n]+|\s*(?:然後|還有|以及|另外|加上)\s*/);
       const results = [];
-
       for (let part of roughParts) {
         part = part.trim();
         if (!part) continue;
-
         const pairRegex = /([^\d]+?)(\d+(?:\.\d+)?)\s*(?:塊錢|塊|元|nt\$|\$)?/gi;
         let match;
         let matchedAny = false;
-
         while ((match = pairRegex.exec(part)) !== null) {
           const rawItem = match[1].trim();
           const amount = Math.round(Number(match[2]));
           if (amount > 0) {
             matchedAny = true;
             const item = cleanItemName(rawItem);
-            const category = classifyCategory(rawItem + ' ' + item);
-            results.push({ item, amount, category });
+            results.push({ item, amount, category: classifyCategory(rawItem + ' ' + item), isSplit: false, payer: '我', participants: ['我'] });
           }
         }
-
         if (!matchedAny) {
           const revMatch = part.match(/^(\d+(?:\.\d+)?)\s*(?:塊錢|塊|元|nt\$|\$)?\s*(.+)$/i);
           if (revMatch) {
@@ -586,8 +653,7 @@
             const rawItem = revMatch[2].trim();
             if (amount > 0) {
               const item = cleanItemName(rawItem);
-              const category = classifyCategory(rawItem + ' ' + item);
-              results.push({ item, amount, category });
+              results.push({ item, amount, category: classifyCategory(rawItem + ' ' + item), isSplit: false, payer: '我', participants: ['我'] });
             }
           }
         }
@@ -597,16 +663,14 @@
 
     // --- 資料讀寫 ---
     function loadRecords() {
-      try {
-        return JSON.parse(localStorage.getItem(STORAGE_KEY) || '[]');
-      } catch {
-        return [];
-      }
+      try { return JSON.parse(localStorage.getItem(STORAGE_KEY) || '[]'); } catch { return []; }
     }
+    function saveRecords(records) { localStorage.setItem(STORAGE_KEY, JSON.stringify(records)); }
 
-    function saveRecords(records) {
-      localStorage.setItem(STORAGE_KEY, JSON.stringify(records));
+    function loadSplits() {
+      try { return JSON.parse(localStorage.getItem(SPLIT_KEY) || '[]'); } catch { return []; }
     }
+    function saveSplits(splits) { localStorage.setItem(SPLIT_KEY, JSON.stringify(splits)); }
 
     function formatNow() {
       const d = new Date();
@@ -614,7 +678,7 @@
       return `${pad(d.getMonth() + 1)}/${pad(d.getDate())} ${pad(d.getHours())}:${pad(d.getMinutes())}`;
     }
 
-    // --- 核心記帳流程（混合 AI / 離線） ---
+    // --- 核心記帳＋分帳連動流程 ---
     async function processInput(text) {
       const statusDiv = document.getElementById('status');
       const warningBox = document.getElementById('warningBox');
@@ -644,7 +708,6 @@
       } else {
         parsed = parseExpensesLocal(text);
       }
-
       submitBtn.disabled = false;
 
       if (parsed.length === 0) {
@@ -653,32 +716,77 @@
       }
 
       const records = loadRecords();
+      const splits = loadSplits();
       const warnings = [];
+      let splitCount = 0;
 
       parsed.forEach(entry => {
+        const nowStr = formatNow();
+        const count = entry.isSplit ? Math.max(2, entry.participants.length) : 1;
+        const myShare = entry.isSplit ? Math.round(entry.amount / count) : entry.amount;
+
+        // 1. 個人帳本：只計入「你自己的分攤額」並比對歷史平均
         const sameCat = records.filter(r => r.category === entry.category);
         let isSpike = false;
-
         if (sameCat.length > 0) {
           const avg = sameCat.reduce((sum, r) => sum + Number(r.amount), 0) / sameCat.length;
-          if (entry.amount > avg * 1.5) {
+          if (myShare > avg * 1.5) {
             isSpike = true;
-            warnings.push(`⚠️ 開銷警示：「${entry.item}」($${entry.amount}) 遠高於【${entry.category}】歷史平均 ($${Math.round(avg)})`);
+            warnings.push(`⚠️ 開銷警示：「${entry.item}」個人分攤 $${myShare}，遠高於【${entry.category}】歷史平均 ($${Math.round(avg)})`);
           }
         }
 
         records.unshift({
           id: Date.now() + Math.random(),
-          date: formatNow(),
+          date: nowStr,
           item: entry.item,
-          amount: entry.amount,
+          amount: myShare,
+          totalAmount: entry.amount,
+          isSplit: entry.isSplit,
+          splitDesc: entry.isSplit ? `總額 $${entry.amount} / ${count}人平分（${entry.payer}先付）` : '',
           category: entry.category,
           isSpike
         });
+
+        // 2. 分帳帳本：建立與「我」相關的應收 / 應付
+        if (entry.isSplit) {
+          splitCount++;
+          const others = entry.participants.filter(p => p !== '我');
+          if (entry.payer === '我') {
+            // 我先付 -> 其他每個人欠我 myShare
+            others.forEach(person => {
+              splits.unshift({
+                id: Date.now() + Math.random(),
+                date: nowStr,
+                item: entry.item,
+                person,
+                amount: myShare, // 正數代表別人欠我
+                totalAmount: entry.amount,
+                settled: false
+              });
+            });
+          } else {
+            // 別人先付 -> 我欠付款人 myShare
+            splits.unshift({
+              id: Date.now() + Math.random(),
+              date: nowStr,
+              item: entry.item,
+              person: entry.payer,
+              amount: -myShare, // 負數代表我欠別人
+              totalAmount: entry.amount,
+              settled: false
+            });
+          }
+        }
       });
 
       saveRecords(records);
-      statusDiv.textContent = `已記錄 ${parsed.length} 筆消費（${usedAI ? 'AI 解析' : '本機解析'}）`;
+      saveSplits(splits);
+
+      const modeText = usedAI ? 'AI 解析' : '本機解析';
+      statusDiv.textContent = splitCount > 0
+        ? `已記錄 ${parsed.length} 筆（含 ${splitCount} 筆分帳連動 · ${modeText}）`
+        : `已記錄 ${parsed.length} 筆消費（${modeText}）`;
 
       if (warnings.length > 0) {
         warningBox.textContent = warnings.join('\n');
@@ -689,21 +797,54 @@
     }
 
     function deleteRecord(id) {
-      const records = loadRecords().filter(r => r.id !== id);
-      saveRecords(records);
+      saveRecords(loadRecords().filter(r => r.id !== id));
       render();
     }
 
+    function settlePerson(personName) {
+      if (!confirm(`確定將與「${personName}」的所有分帳標記為已結清嗎？`)) return;
+      const splits = loadSplits().map(s => s.person === personName ? { ...s, settled: true } : s);
+      saveSplits(splits);
+      render();
+    }
+
+    function deleteSplit(id) {
+      saveSplits(loadSplits().filter(s => s.id !== id));
+      render();
+    }
+
+    // --- 畫面渲染 ---
     function render() {
       const records = loadRecords();
-      const listDiv = document.getElementById('expenseList');
-      const totalEl = document.getElementById('totalAmount');
+      const splits = loadSplits();
+      const activeSplits = splits.filter(s => !s.settled);
 
+      // 頂部統計：個人支出 & 分帳淨額
       const total = records.reduce((sum, r) => sum + Number(r.amount), 0);
-      totalEl.textContent = `$${total.toLocaleString()}`;
+      document.getElementById('totalAmount').textContent = `$${total.toLocaleString()}`;
+
+      const splitNet = activeSplits.reduce((sum, s) => sum + Number(s.amount), 0);
+      const netEl = document.getElementById('splitNetAmount');
+      if (splitNet > 0) {
+        netEl.textContent = `+$${splitNet.toLocaleString()}`;
+        netEl.className = 'summary-val val-green';
+      } else if (splitNet < 0) {
+        netEl.textContent = `-$${Math.abs(splitNet).toLocaleString()}`;
+        netEl.className = 'summary-val val-red';
+      } else {
+        netEl.textContent = '$0';
+        netEl.className = 'summary-val';
+      }
+
+      const area = document.getElementById('contentArea');
+
+      if (currentTab === 'split') {
+        renderSplitTab(area, splits, activeSplits);
+        return;
+      }
 
       if (records.length === 0) {
-        listDiv.innerHTML = '<div class="empty">目前還沒有記帳紀錄，試著說「麥當勞吃了500、樺木合板1000」吧！</div>';
+        area.innerHTML = '<div class="empty">目前還沒有記帳紀錄。<br>試試看說：「烤肉1500我先付，跟小明小華平分」</div>';
         return;
       }
 
@@ -713,14 +854,11 @@
           if (!groups[r.category]) groups[r.category] = [];
           groups[r.category].push(r);
         });
+        const sortedCats = Object.keys(groups).sort((a, b) =>
+          groups[b].reduce((s, r) => s + r.amount, 0) - groups[a].reduce((s, r) => s + r.amount, 0)
+        );
 
-        const sortedCats = Object.keys(groups).sort((a, b) => {
-          const sumA = groups[a].reduce((s, r) => s + r.amount, 0);
-          const sumB = groups[b].reduce((s, r) => s + r.amount, 0);
-          return sumB - sumA;
-        });
-
-        listDiv.innerHTML = sortedCats.map(cat => {
+        area.innerHTML = sortedCats.map(cat => {
           const items = groups[cat];
           const catSum = items.reduce((s, r) => s + r.amount, 0);
           const catAvg = Math.round(catSum / items.length);
@@ -728,10 +866,12 @@
             <div class="detail-row">
               <div>
                 <span class="item-name">${escapeHtml(r.item)}</span>
+                ${r.isSplit ? '<span class="split-tag">分帳</span>' : ''}
                 ${r.isSpike ? '<span class="spike-tag">偏高</span>' : ''}
+                ${r.splitDesc ? `<div class="item-sub">${escapeHtml(r.splitDesc)}</div>` : ''}
                 <div class="item-date">${r.date}</div>
               </div>
-              <div>
+              <div style="white-space:nowrap;">
                 <span style="font-weight:700; color:#374151;">$${r.amount.toLocaleString()}</span>
                 <button class="del-btn" onclick="deleteRecord(${r.id})">刪除</button>
               </div>
@@ -752,11 +892,12 @@
           `;
         }).join('');
       } else {
-        listDiv.innerHTML = records.map(r => `
+        area.innerHTML = records.map(r => `
           <details>
             <summary>
               <div class="cat-left">
                 <span>${escapeHtml(r.category)}</span>
+                ${r.isSplit ? '<span class="split-tag">分帳</span>' : ''}
                 ${r.isSpike ? '<span class="spike-tag">偏高</span>' : ''}
               </div>
               <span class="amount">$${r.amount.toLocaleString()}</span>
@@ -765,6 +906,7 @@
               <div class="detail-row">
                 <div>
                   <div class="item-name">購買項目：${escapeHtml(r.item)}</div>
+                  ${r.splitDesc ? `<div class="item-sub">${escapeHtml(r.splitDesc)}</div>` : ''}
                   <div class="item-date">${r.date}</div>
                 </div>
                 <button class="del-btn" onclick="deleteRecord(${r.id})">刪除</button>
@@ -775,12 +917,80 @@
       }
     }
 
+    function renderSplitTab(area, allSplits, activeSplits) {
+      if (allSplits.length === 0) {
+        area.innerHTML = '<div class="empty">目前沒有分帳紀錄。<br>直接語音說「火鍋1200我先墊，三人平分」就會自動連動記帳與分帳！</div>';
+        return;
+      }
+
+      // 按人名加總未結清淨額
+      const byPerson = {};
+      activeSplits.forEach(s => {
+        byPerson[s.person] = (byPerson[s.person] || 0) + Number(s.amount);
+      });
+
+      const pendingPeople = Object.keys(byPerson).filter(p => byPerson[p] !== 0);
+      let html = '<div class="section-title">待結清對象</div>';
+
+      if (pendingPeople.length === 0) {
+        html += '<div class="empty" style="padding:14px 0;">所有分帳都已結清！</div>';
+      } else {
+        html += pendingPeople.map(person => {
+          const amt = byPerson[person];
+          const isOwedToMe = amt > 0;
+          const desc = isOwedToMe
+            ? `<span class="val-green">${escapeHtml(person)} 應給你 $${amt.toLocaleString()}</span>`
+            : `<span class="val-red">你應給 ${escapeHtml(person)} $${Math.abs(amt).toLocaleString()}</span>`;
+          return `
+            <div class="settle-card">
+              <div>
+                <div class="settle-info">${desc}</div>
+                <div class="settle-sub">點右側按鈕一次結清</div>
+              </div>
+              <button class="settle-btn" onclick="settlePerson('${escapeJs(person)}')">已結清</button>
+            </div>
+          `;
+        }).join('');
+      }
+
+      // 分帳明細歷史
+      html += '<div class="section-title">分帳明細紀錄</div>';
+      html += allSplits.map(s => {
+        const isOwed = s.amount > 0;
+        const label = isOwed
+          ? `${escapeHtml(s.person)} 欠你 $${s.amount.toLocaleString()}`
+          : `你欠 ${escapeHtml(s.person)} $${Math.abs(s.amount).toLocaleString()}`;
+        return `
+          <details>
+            <summary>
+              <div class="cat-left">
+                <span>${escapeHtml(s.item)}</span>
+                ${s.settled ? '<span class="cat-count">（已結清）</span>' : '<span class="split-tag">未結清</span>'}
+              </div>
+              <span class="${isOwed ? 'val-green' : 'val-red'}" style="font-size:15px;">${isOwed ? '+' : '-'}$${Math.abs(s.amount).toLocaleString()}</span>
+            </summary>
+            <div class="detail-content">
+              <div class="detail-row">
+                <div>
+                  <div class="item-name">${label}</div>
+                  <div class="item-sub">原始總額：$${(s.totalAmount || Math.abs(s.amount)).toLocaleString()}</div>
+                  <div class="item-date">${s.date}</div>
+                </div>
+                <button class="del-btn" onclick="deleteSplit(${s.id})">刪除</button>
+              </div>
+            </div>
+          </details>
+        `;
+      }).join('');
+
+      area.innerHTML = html;
+    }
+
     function escapeHtml(str) {
-      return String(str)
-        .replace(/&/g, '&amp;')
-        .replace(/</g, '&lt;')
-        .replace(/>/g, '&gt;')
-        .replace(/"/g, '&quot;');
+      return String(str).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
+    }
+    function escapeJs(str) {
+      return String(str).replace(/\\/g, '\\\\').replace(/'/g, "\\'");
     }
 
     // --- 語音辨識 ---
@@ -801,7 +1011,7 @@
         isRecording = true;
         micBtn.classList.add('recording');
         micLabel.textContent = '聆聽中...';
-        statusDiv.textContent = '請說出消費內容...';
+        statusDiv.textContent = '請說出消費或分帳內容...';
       };
 
       recognition.onresult = (event) => {
@@ -813,16 +1023,12 @@
 
       recognition.onerror = (event) => {
         stopUI();
-        if (event.error === 'network') {
-          statusDiv.textContent = '目前離線，請點下方輸入框並用「鍵盤麥克風」語音輸入';
-        } else {
-          statusDiv.textContent = '語音辨識失敗（' + event.error + '），可改用下方輸入框';
-        }
+        statusDiv.textContent = event.error === 'network'
+          ? '目前離線，請點下方輸入框並用「鍵盤麥克風」語音輸入'
+          : '語音辨識失敗（' + event.error + '），可改用下方輸入框';
       };
 
-      recognition.onend = () => {
-        if (isRecording) stopUI();
-      };
+      recognition.onend = () => { if (isRecording) stopUI(); };
     }
 
     function stopUI() {
@@ -837,17 +1043,8 @@
         document.getElementById('manualInput').focus();
         return;
       }
-      if (isRecording) {
-        recognition.stop();
-        stopUI();
-        statusDiv.textContent = '已停止錄音';
-      } else {
-        try {
-          recognition.start();
-        } catch (e) {
-          stopUI();
-        }
-      }
+      if (isRecording) { recognition.stop(); stopUI(); statusDiv.textContent = '已停止錄音'; }
+      else { try { recognition.start(); } catch { stopUI(); } }
     });
 
     document.getElementById('submitBtn').addEventListener('click', () => {
@@ -860,41 +1057,37 @@
       if (e.key === 'Enter') document.getElementById('submitBtn').click();
     });
 
-    document.getElementById('tabCategory').addEventListener('click', () => {
-      currentTab = 'category';
-      document.getElementById('tabCategory').classList.add('active');
-      document.getElementById('tabHistory').classList.remove('active');
+    function setActiveTab(tab) {
+      currentTab = tab;
+      document.getElementById('tabCategory').classList.toggle('active', tab === 'category');
+      document.getElementById('tabHistory').classList.toggle('active', tab === 'history');
+      document.getElementById('tabSplit').classList.toggle('active', tab === 'split');
       render();
-    });
-    document.getElementById('tabHistory').addEventListener('click', () => {
-      currentTab = 'history';
-      document.getElementById('tabHistory').classList.add('active');
-      document.getElementById('tabCategory').classList.remove('active');
-      render();
-    });
+    }
+    document.getElementById('tabCategory').addEventListener('click', () => setActiveTab('category'));
+    document.getElementById('tabHistory').addEventListener('click', () => setActiveTab('history'));
+    document.getElementById('tabSplit').addEventListener('click', () => setActiveTab('split'));
 
     document.getElementById('exportBtn').addEventListener('click', () => {
       const records = loadRecords();
-      if (records.length === 0) {
-        alert('目前沒有紀錄可以匯出');
-        return;
-      }
-      const header = '\uFEFF時間,分類,項目,金額,異常標記\n';
+      if (records.length === 0) { alert('目前沒有紀錄可以匯出'); return; }
+      const header = '\uFEFF時間,分類,項目,個人金額,原始總額,分帳備註,異常標記\n';
       const rows = records.map(r =>
-        `"${r.date}","${r.category}","${r.item.replace(/"/g, '""')}",${r.amount},"${r.isSpike ? '偏高' : ''}"`
+        `"${r.date}","${r.category}","${r.item.replace(/"/g, '""')}",${r.amount},${r.totalAmount || r.amount},"${(r.splitDesc || '').replace(/"/g, '""')}","${r.isSpike ? '偏高' : ''}"`
       ).join('\n');
       const blob = new Blob([header + rows], { type: 'text/csv;charset=utf-8;' });
       const url = URL.createObjectURL(blob);
       const a = document.createElement('a');
       a.href = url;
-      a.download = `記帳備份_${new Date().toISOString().slice(0, 10)}.csv`;
+      a.download = `記帳與分帳備份_${new Date().toISOString().slice(0, 10)}.csv`;
       a.click();
       URL.revokeObjectURL(url);
     });
 
     document.getElementById('clearBtn').addEventListener('click', () => {
-      if (confirm('確定要清除所有本機記帳紀錄嗎？此動作無法復原。')) {
+      if (confirm('確定要清除所有記帳與分帳資料嗎？此動作無法復原。')) {
         localStorage.removeItem(STORAGE_KEY);
+        localStorage.removeItem(SPLIT_KEY);
         document.getElementById('warningBox').style.display = 'none';
         render();
       }
