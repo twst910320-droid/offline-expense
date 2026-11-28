@@ -379,7 +379,7 @@
 
   <div class="container">
     <header>
-      <h1>語音記帳＆分帳 <span style="font-size:12px; color:#9ca3af; font-weight:500;">v7</span></h1>
+      <h1>語音記帳＆分帳 <span style="font-size:12px; color:#9ca3af; font-weight:500;">v8</span></h1>
       <button id="settingsBtn" title="設定 API Key">⚙️ 設定</button>
     </header>
 
@@ -538,8 +538,8 @@
     async function parseWithGemini(inputText, apiKey) {
       const activePeople = getActivePeopleList();
       const peopleHint = activePeople.length > 0
-        ? `目前已存在的未結清分帳對象：[${activePeople.join('、')}]。如果使用者說「朋友 / 他 / 她 / 對方」或沒講名字，請優先對應到名單中的人名。`
-        : '如果只有 1 位未指明姓名的朋友，稱呼固定填「朋友」（不要填朋友1）。若有多位未具名朋友合欠或平分，可用「其他朋友」或「其他3人」。';
+        ? `目前已存在的未結清分帳對象：[${activePeople.join('、')}]。如果只有 1 位未具名對象且名單中已有對象，請優先對應。`
+        : '如果只有 1 位未指明姓名的朋友，稱呼填「朋友」。但如果有 2 位以上未具名朋友，必須拆分成獨立個體「朋友1」、「朋友2」、「朋友3」...，絕對禁止合併成「其他3人」或「其他朋友」。';
 
       const url = `https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent?key=${encodeURIComponent(apiKey)}`;
       const systemText = [
@@ -560,7 +560,7 @@
         '計算範例：',
         '1.「咖啡80」-> [{"item":"咖啡","totalAmount":80,"myShare":80,"category":"飲食","isSplit":false,"splitDesc":"","debts":[]}]',
         '2.「拉麵400是朋友先付」-> [{"item":"拉麵","totalAmount":400,"myShare":200,"category":"飲食","isSplit":true,"splitDesc":"總額 $400 / 2人平分（朋友先付）","debts":[{"person":"朋友","amount":-200}]}]',
-        '3.「5個人露營花6000，我出2000，凱威出3000，剩下其他人平分」-> 5人每人應付1200，我多付800，凱威多付1800，其他3人共少付2600。與我相關的是其他3人應給我800 -> [{"item":"露營","totalAmount":6000,"myShare":1200,"category":"露營/戶外","isSplit":true,"splitDesc":"總額 $6000 / 5人平分（我出2000、凱威出3000）","debts":[{"person":"其他3人","amount":800}]}]',
+        '3.「5個人露營花6000，我出2000，凱威出3000，剩下其他人平分」-> 5人每人應付1200，我多付800，凱威多付1800，剩下3位朋友各自平分應給我800（尾差補在最後一人，總和精準等於800），必須拆成3個獨立對象 -> [{"item":"露營","totalAmount":6000,"myShare":1200,"category":"露營/戶外","isSplit":true,"splitDesc":"總額 $6000 / 5人平分（我出2000、凱威出3000）","debts":[{"person":"朋友1","amount":267},{"person":"朋友2","amount":267},{"person":"朋友3","amount":266}]}]',
         '只輸出嚴格的 JSON 陣列。'
       ].join('\n');
 
@@ -597,14 +597,14 @@
           const totalAmount = Math.round(Number(x.totalAmount || x.amount));
           const myShare = Math.round(Number(x.myShare != null ? x.myShare : totalAmount));
           const isSplit = Boolean(x.isSplit);
-          const debts = Array.isArray(x.debts)
-            ? x.debts
-                .filter(d => d && d.person && Number(d.amount) !== 0)
-                .map(d => ({
-                  person: normalizePersonName(d.person, activePeople),
-                  amount: Math.round(Number(d.amount))
-                }))
+          const rawDebts = Array.isArray(x.debts)
+            ? x.debts.filter(d => d && d.person && Number(d.amount) !== 0)
             : [];
+          const isSingleDebt = rawDebts.length === 1;
+          const debts = rawDebts.map(d => ({
+            person: isSingleDebt ? normalizePersonName(d.person, activePeople) : String(d.person).trim(),
+            amount: Math.round(Number(d.amount))
+          }));
 
           return {
             item: String(x.item).trim(),
